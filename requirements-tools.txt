@@ -1,0 +1,2 @@
+# Dependensi untuk skrip di tools/ (tidak dibutuhkan widget, tes, atau CI).
+pillow==13.0.0
