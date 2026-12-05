@@ -2,6 +2,12 @@
 
 Panduan ini berisi aturan menggambar sprite Coco supaya semua kondisi konsisten dan terbaca oleh widget. Sprite digambar di [Piskel](https://www.piskelapp.com/).
 
+## Status saat ini
+
+Sprite `senang`, `waspada`, dan `tidur` di `assets/sprites/` masih **sementara**, dibuat oleh `tools/buat_sprite_sementara.py` (Pillow, tanpa aset luar) dan belum punya berkas `.piskel`. Pixel art asli tetap dikerjakan di #71 sampai #73 mengikuti panduan ini.
+
+Saat menggantinya, hapus dulu semua `<kondisi>_<n>.png` lama milik kondisi itu. Bila gambar baru hanya 2 frame sedangkan `senang_3.png` dan `senang_4.png` masih tertinggal, widget akan memutar campuran gambar lama dan baru. Jangan menjalankan skrip itu lagi sesudahnya, karena skrip menimpa ketiga kondisi.
+
 ## Ringkasan aturan
 
 | Hal | Aturan |
@@ -53,18 +59,18 @@ Kondisi yang belum punya berkas memakai gambar sementara (lingkaran berwarna), j
 
 | Kondisi | Jumlah frame | Berkas | Kapan tampil |
 |---|---|---|---|
-| `senang` | 2 | `senang_1.png`, `senang_2.png` | log hari ini lengkap |
+| `senang` | 4 | `senang_1.png` sampai `senang_4.png` | log hari ini lengkap |
 | `waspada` | 2 | `waspada_1.png`, `waspada_2.png` | ada deadline kurang dari 24 jam atau sudah lewat |
-| `tidur` | 2 | `tidur_1.png`, `tidur_2.png` | selain itu |
+| `tidur` | 4 | `tidur_1.png` sampai `tidur_4.png` | selain itu |
 | `lompat` | 3 | `lompat_1.png` sampai `lompat_3.png` | perayaan: tonggak streak, log baru lengkap, task selesai |
 
 - Dua frame cukup untuk gerak sederhana, misalnya berkedip atau bernapas. Frame 2 sebaiknya hanya sedikit berbeda dari frame 1, supaya gerakannya halus.
-- `senang` boleh ditambah sampai 4 frame nanti. Bila jumlahnya diubah, perbarui tabel ini dan tes jumlah frame di #71.
+- Tiap kondisi boleh 2 sampai 4 frame. Bila jumlahnya diubah, perbarui tabel ini; tes `tests/test_sprite_sementara.py` mencocokkannya dengan berkas.
 - Selama `lompat_<n>.png` belum ada, perayaan memakai gambar sementara (lingkaran hijau).
 
 ## Kecepatan animasi
 
-- Biasa: frame berganti setiap **500 ms**. Dengan 2 frame, satu putaran animasi = 1 detik.
+- Biasa: frame berganti setiap **500 ms**. Dengan 2 frame, satu putaran animasi = 1 detik; dengan 4 frame = 2 detik (dipakai `tidur` supaya napasnya pelan).
 - Saat Coco diklik (reaksi): frame kondisi yang sama diputar lebih cepat, setiap **120 ms**, selama 1 detik.
 - Saat merayakan: frame `lompat` berganti setiap **200 ms**. Dengan 3 frame, satu lompatan = 0,6 detik. Perayaan tonggak streak (3, 7, 14, 30 hari) berlangsung 3 detik; perayaan log baru lengkap dan task selesai 1,5 detik.
 
@@ -143,5 +149,5 @@ Coba sprite dengan database contoh (`demo.db`), bukan database harian.
 
 ## Lisensi aset
 
-- Sprite Coco digambar sendiri di Piskel. Jangan menyalin atau menjiplak gambar dari sumber lain, supaya asal-usul dan lisensinya jelas.
+- Sprite asli Coco digambar sendiri di Piskel; sprite sementara dibuat skrip milik repo ini. Jangan menyalin atau menjiplak gambar dari sumber lain, supaya asal-usul dan lisensinya jelas.
 - Kode CtrlCoco akan berlisensi MIT, tetapi nama CtrlCoco, logo, dan karakter Coco beserta sprite-nya (`assets/sprites/`) **tidak** termasuk lisensi itu dan tidak boleh dipakai ulang tanpa izin. Rinciannya diatur di issue #87 (berkas `LICENSE` dan `assets/LICENSE-ASSETS.md`).

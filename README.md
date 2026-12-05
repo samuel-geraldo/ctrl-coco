@@ -32,7 +32,7 @@ Proyek ini sekaligus latihan membangun aplikasi kecil secara utuh dan rapi: desa
 - Form muncul di samping Coco, jadi Coco tetap terlihat
 - Data dibaca ulang otomatis setiap 60 detik dan tersimpan lokal di SQLite
 
-Gambar Coco saat ini masih **sementara** (lingkaran berwarna per kondisi). Pixel art asli menyusul, begitu pula tangkapan layar; cara mengganti gambarnya ada di bagian [Sprite](#sprite).
+Gambar Coco saat ini masih **sementara**: pixel art sederhana buatan skrip untuk waspada, senang, dan tidur, sedangkan perayaan masih memakai lingkaran hijau. Pixel art asli menyusul, begitu pula tangkapan layar; cara mengganti gambarnya ada di bagian [Sprite](#sprite).
 
 ### Coco dan suasana hatinya
 
@@ -176,7 +176,7 @@ Untuk mengisi ulang, hapus `demo.db` lalu jalankan skripnya lagi.
 
 **Di mana datanya disimpan?** Di `%APPDATA%\CtrlCoco\ctrlcoco.db`, lihat [Lokasi data](#lokasi-data).
 
-**Kenapa Coco masih berupa lingkaran berwarna?** Sprite pixel art aslinya belum selesai digambar. Widget memakai gambar sementara sampai filenya ada, lihat [Sprite](#sprite).
+**Apakah gambar Coco ini sudah final?** Belum. Sprite waspada, senang, dan tidur masih sementara (buatan skrip), dan perayaan masih berupa lingkaran hijau sampai pixel art aslinya selesai digambar, lihat [Sprite](#sprite).
 
 **Bagaimana mencoba tanpa mengisi data sendiri?** Pakai data contoh, lihat [Mencoba dengan data contoh](#mencoba-dengan-data-contoh).
 
@@ -252,9 +252,16 @@ Tanpa membangun sendiri: di GitHub, tab **Actions**, workflow **build-exe**, pil
 Widget membaca frame animasi dari `assets/sprites/<kondisi>_<n>.png`, misalnya `senang_1.png` dan `senang_2.png`, diurutkan menurut nomornya. Ringkasnya:
 
 - PNG 64×64 piksel dengan latar transparan, ditampilkan 3× (192×192) tanpa penghalusan
-- 2 frame untuk `senang`, `waspada`, dan `tidur`; 3 frame `lompat` untuk perayaan
+- 4 frame `senang`, 2 frame `waspada`, 4 frame `tidur`, dan 3 frame `lompat` untuk perayaan
 - Kondisi yang belum punya file memakai gambar sementara, jadi sebagian sprite boleh menyusul
 - Sprite baru terbaca saat widget dibuka ulang
+
+Sprite `senang`, `waspada`, dan `tidur` yang ada sekarang **sementara**: digambar oleh [`tools/buat_sprite_sementara.py`](tools/buat_sprite_sementara.py) dari bentuk sederhana, tanpa aset luar, dan belum menggantikan pixel art asli (#71 sampai #73). Lisensinya mengikuti sprite Coco di [assets/LICENSE-ASSETS.md](assets/LICENSE-ASSETS.md). Membuat ulang, dari akar repo:
+
+```bat
+pip install -r requirements-tools.txt
+python tools/buat_sprite_sementara.py
+```
 
 Aturan lengkap, palet warna, langkah menggambar di Piskel, dan cara mencobanya ada di [`docs/sprite.md`](docs/sprite.md).
 
@@ -294,6 +301,8 @@ scripts/
   seed_demo.py data contoh 60 hari ke database terpisah
   tangkapan_layar.py membuat gambar README
   badge_cakupan.py membuat badge cakupan tes (dipakai CI)
+tools/
+  buat_sprite_sementara.py membuat sprite sementara Coco (butuh Pillow)
 tests/         pytest, database di memori, widget diuji tanpa layar
 docs/
   erd.md             skema 3 tabel (Mermaid) dan view
