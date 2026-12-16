@@ -41,12 +41,14 @@ def test_workflow_rilis_bisa_menyusun_catatan_tiap_versi(tag):
     assert "### " in isi
 
 
-def test_isi_v020_hanya_jalan_otomatis_dan_studi_kasus():
+def test_isi_v020_jalan_otomatis_studi_kasus_dan_perbaikan_winreg():
     isi = _catatan_rilis().bagian_changelog(CHANGELOG, "v0.2.0")
     butir = re.findall(r"^- (.+)$", isi, re.MULTILINE)
-    assert len(butir) == 2
+    assert len(butir) == 3
     assert "jalan otomatis" in butir[0].lower()
     assert "studi kasus" in butir[1].lower()
+    # Perbaikan #150 menyangkut kode jalan otomatis (#76), jadi masuk 0.2.0.
+    assert "#150" in butir[2] and "### Fixed" in isi
 
 
 def test_isi_v020_tidak_terulang_di_v010():
