@@ -67,7 +67,7 @@ Aturan lengkap dan alasannya ada di [`docs/keputusan.md`](docs/keputusan.md).
 
 ### Menu klik kanan
 
-Klik kiri lalu seret untuk menggeser widget; klik dua kali untuk mencatat log hari ini. Klik kanan untuk membuka menu: **Log hari ini…**, **Tambah task…**, **Selesaikan task…**, **Batalkan selesai…**, **Ringkasan…**, **Tinjauan mingguan…**, **Ekspor CSV…**, **Jalan otomatis saat Windows menyala** (kotak centang), dan **Keluar** untuk menutup.
+Klik kiri lalu seret untuk menggeser widget; klik dua kali untuk mencatat log hari ini. Klik kanan untuk membuka menu: **Log hari ini…**, **Tambah task…**, **Ubah task…**, **Selesaikan task…**, **Batalkan selesai…**, **Ringkasan…**, **Tinjauan mingguan…**, **Ekspor CSV…**, **Jalan otomatis saat Windows menyala** (kotak centang), dan **Keluar** untuk menutup.
 
 ### Mencatat log hari ini
 
@@ -90,6 +90,12 @@ Klik kanan widget lalu pilih **Tambah task…**. Form berisi:
 - **Deadline**: opsional. **Tanpa deadline** dicentang sejak awal. Untuk memberi deadline, hilangkan centangnya lalu pilih tanggal dan jam (`dd/MM/yyyy HH:mm`, ada kalender), atau klik **Hari ini 23:59**, **Besok 23:59**, atau **Minggu depan** (7 hari lagi, pukul 23:59); tombol itu sekaligus menghilangkan centang.
 
 Klik **Simpan**. Jika ada isian yang salah, pesannya muncul di form dengan warna merah, dan isian tidak hilang, jadi bisa langsung diperbaiki. Setelah tersimpan, form tertutup dan widget langsung menampilkan task terdekat. Area baru dan task disimpan sekaligus: jika task gagal disimpan, area baru juga tidak dibuat.
+
+### Mengubah atau menghapus task
+
+Salah ketik judul, salah area, atau deadline berubah? Klik kanan widget lalu pilih **Ubah task…**. Pilih task di bagian atas form (hanya task yang belum selesai, deadline paling awal di atas). Isian area, judul, dan deadline langsung terisi dengan isi task itu, dan aturannya sama dengan form tambah task. Klik **Simpan** untuk menyimpan perubahan.
+
+Untuk menghapus, pilih task lalu klik **Hapus task** dan jawab **Yes** pada pertanyaan konfirmasi. Penghapusan tidak bisa dibatalkan, kecuali dengan [cadangan harian](#lokasi-data). Task yang sudah selesai tidak bisa diubah atau dihapus di sini, karena menjadi riwayat untuk Ringkasan dan Tinjauan mingguan; batalkan dulu status selesainya bila perlu.
 
 ### Menyelesaikan task
 
@@ -331,6 +337,7 @@ src/ctrlcoco/
   widget.py    jendela widget (PySide6), dua QTimer: animasi dan refresh
   form_dasar.py kelas dasar bersama untuk form
   form_task.py form tambah task (QDialog) yang dibuka dari menu klik kanan
+  form_ubah_task.py form ubah dan hapus task (turunan form tambah task)
   deadline.py  deadline untuk tombol cepat (tanpa Qt)
   form_log.py  form log harian (pilih tanggal, centang Claude Code dan GitHub, catatan)
   form_selesai.py form untuk menandai task selesai
