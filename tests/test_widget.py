@@ -14,6 +14,7 @@ from ctrlcoco.form_batalkan import FormBatalkanSelesai
 from ctrlcoco.form_log import FormLogHarian
 from ctrlcoco.form_selesai import FormSelesaikanTask
 from ctrlcoco.form_task import FormTambahTask
+from ctrlcoco.form_ubah_task import FormUbahTask
 from ctrlcoco.mood import MOODS
 from ctrlcoco.pesan import (
     pesan_coco,
@@ -565,8 +566,8 @@ def test_menu_klik_kanan_berurutan(app, conn, monkeypatch):
     w = CocoWidget(conn)
     aksi = buka_menu(w, monkeypatch)
     assert [("---" if a.isSeparator() else a.text()) for a in aksi] == [
-        "Log hari ini…", "Tambah task…", "Selesaikan task…", "Batalkan selesai…",
-        "Ringkasan…", "Tinjauan mingguan…", "Ekspor CSV…",
+        "Log hari ini…", "Tambah task…", "Ubah task…", "Selesaikan task…",
+        "Batalkan selesai…", "Ringkasan…", "Tinjauan mingguan…", "Ekspor CSV…",
         "Jalan otomatis saat Windows menyala", "---", "Keluar",
     ]
 
@@ -1292,3 +1293,27 @@ def test_menu_tetap_terbuka_dan_tidak_dicentang_bila_registri_gagal_dibaca(
     w = CocoWidget(conn)  # disimpan: widget yang dibersihkan ikut menghapus menunya
     aksi = aksi_jalan_otomatis(w, monkeypatch)  # tidak boleh melempar
     assert not aksi.isChecked()
+
+
+# --- Ubah task (#154) ---
+
+def test_menu_ubah_task_membuka_form_di_atas_coco(app, conn, monkeypatch):
+    w = CocoWidget(conn)
+    picu_aksi(w, monkeypatch, "Ubah task…")
+    form = satu_form(w, FormUbahTask)
+    form.close()
+
+
+def test_hapus_task_terdekat_langsung_memperbarui_gelembung(app, conn, monkeypatch):
+    area = data.add_area(conn, "Kuliah")
+    besok = (datetime.now() + timedelta(hours=3)).strftime("%Y-%m-%d %H:%M")
+    data.add_task(conn, area, "Laporan", besok)
+    w = CocoWidget(conn)
+    assert w.mood == "waspada"
+    monkeypatch.setattr(QMessageBox, "question", staticmethod(lambda *a: QMessageBox.Yes))
+    picu_aksi(w, monkeypatch, "Ubah task…")
+    form = satu_form(w, FormUbahTask)
+    form.tombol_hapus.click()
+    # Tanpa menunggu timer refresh: task terdekat sudah hilang, Coco tidak waspada lagi.
+    assert w.mood != "waspada"
+    assert "Laporan" not in w.bubble_label.text()
