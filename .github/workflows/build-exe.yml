@@ -1,9 +1,11 @@
 name: build-exe
 
 # Membangun CtrlCoco.exe dan mengunggahnya sebagai artifact. Dijalankan manual (tab Actions,
-# "Run workflow") dan pada pull request yang menyentuh hal yang masuk ke .exe.
+# "Run workflow"), pada pull request yang menyentuh hal yang masuk ke .exe, dan dipanggil oleh
+# workflow rilis (rilis.yml), jadi .exe rilis dibangun dan diuji dengan resep yang sama.
 on:
   workflow_dispatch:
+  workflow_call:
   pull_request:
     paths:
       - "src/**"

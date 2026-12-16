@@ -1,0 +1,53 @@
+name: rilis
+
+# Saat tag versi (misalnya v0.1.0) didorong ke GitHub: bangun CtrlCoco.exe di Windows, lalu
+# buat GitHub Release sebagai DRAFT dengan .exe, SHA256, dan catatan dari CHANGELOG.
+# Draft belum terlihat publik; Samuel memeriksa dan menekan "Publish release" sendiri,
+# setelah uji manual di #46 lulus.
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+# Bawaannya hanya membaca; job draft meminta izin tulis untuk dirinya sendiri.
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # Resep yang sama dengan build di pull request, termasuk uji asap .exe.
+    uses: ./.github/workflows/build-exe.yml
+
+  draft:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - uses: actions/download-artifact@v7
+        with:
+          name: CtrlCoco-exe
+          path: dist
+      - name: Hitung SHA256
+        id: hash
+        run: |
+          cd dist
+          sha256sum CtrlCoco.exe > CtrlCoco.exe.sha256
+          echo "sha256=$(cut -d' ' -f1 CtrlCoco.exe.sha256)" >> "$GITHUB_OUTPUT"
+      - name: Susun catatan rilis dari CHANGELOG
+        run: >
+          python scripts/catatan_rilis.py "$GITHUB_REF_NAME"
+          --sha256 "${{ steps.hash.outputs.sha256 }}" --out catatan.md
+      - name: Buat draft Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME"
+          dist/CtrlCoco.exe dist/CtrlCoco.exe.sha256
+          --draft --verify-tag
+          --title "CtrlCoco $GITHUB_REF_NAME"
+          --notes-file catatan.md
