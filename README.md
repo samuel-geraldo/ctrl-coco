@@ -181,7 +181,7 @@ python -m ctrlcoco --db "%APPDATA%\CtrlCoco\demo.db"
 
 Isinya data fiktif untuk 60 hari terakhir, selalu sama untuk tanggal yang sama:
 
-- 4 area dengan 21 task: Kuliah (6 dari 8 selesai), Portofolio (3 dari 6), Olahraga (4 dari 4), Bahasa Inggris (1 dari 3)
+- 4 area dengan 23 task: Kuliah (6 dari 8 selesai), Portofolio (3 dari 6), Olahraga (5 dari 5), Bahasa Inggris (2 dari 4)
 - Task selesai tepat waktu, terlambat, dan tanpa deadline, serta task yang masih todo, termasuk satu berdeadline hari ini 23:59 sehingga Coco waspada
 - Log harian 60 hari dengan beberapa hari bolong: streak sekarang 6 hari (hari ini belum diisi), streak terpanjang 14 hari
 
