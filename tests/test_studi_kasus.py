@@ -40,3 +40,10 @@ def test_tautan_relatif_di_studi_kasus_ada_berkasnya():
     tautan = re.findall(r"\]\(([^)#:]+)\)", DOKUMEN)
     assert tautan
     assert [t for t in tautan if not (REPO / "docs" / t).is_file()] == []
+
+
+def test_studi_kasus_menampilkan_gambar_ringkasan_dan_tinjauan():
+    # #85: tangkapan layar dari data demo, dibuat scripts/tangkapan_layar.py.
+    gambar = re.findall(r"!\[[^\]]+\]\(([^)]+)\)", DOKUMEN)
+    assert "gambar/ringkasan.png" in gambar
+    assert "gambar/tinjauan.png" in gambar
