@@ -32,7 +32,24 @@ Proyek ini sekaligus latihan membangun aplikasi kecil secara utuh dan rapi: desa
 - Form muncul di samping Coco, jadi Coco tetap terlihat
 - Data dibaca ulang otomatis setiap 60 detik dan tersimpan lokal di SQLite
 
-Gambar Coco saat ini masih **sementara**: pixel art sederhana buatan skrip untuk waspada, senang, dan tidur, sedangkan perayaan masih memakai lingkaran hijau. Pixel art asli menyusul, begitu pula tangkapan layar; cara mengganti gambarnya ada di bagian [Sprite](#sprite).
+<table>
+  <tr>
+    <td align="center"><img src="docs/gambar/widget_senang.png" alt="Coco senang: log hari ini lengkap" width="214"></td>
+    <td align="center"><img src="docs/gambar/widget_waspada.png" alt="Coco waspada: ada task dengan deadline kurang dari 24 jam" width="214"></td>
+    <td align="center"><img src="docs/gambar/widget_tidur.png" alt="Coco tidur: belum ada log hari ini" width="214"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Senang</b></td>
+    <td align="center"><b>Waspada</b></td>
+    <td align="center"><b>Tidur</b></td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/gambar/ringkasan.png" alt="Jendela Ringkasan: heatmap hari valid, completion rate per area, dan statistik lain dari data contoh" width="382">
+</p>
+
+Semua gambar di atas dibuat otomatis dari data contoh fiktif (lihat [Membuat gambar README](#membuat-gambar-readme)), bukan dari data pribadi. Gambar Coco saat ini masih **sementara**: pixel art sederhana buatan skrip untuk waspada, senang, dan tidur, sedangkan perayaan masih memakai lingkaran hijau. Pixel art asli menyusul; cara mengganti gambarnya ada di bagian [Sprite](#sprite).
 
 ### Coco dan suasana hatinya
 
@@ -344,7 +361,7 @@ Mengikuti milestone di GitHub. Perubahan yang sudah masuk tercatat di [CHANGELOG
 - [x] Laporan cakupan tes dan badge di README
 - [x] Skrip tangkapan layar otomatis
 - [ ] Sprite pixel art Coco yang asli (senang, waspada, tidur)
-- [ ] README bergambar
+- [x] README bergambar
 - [ ] CHANGELOG dengan tanggal rilis
 - [ ] GitHub Release v0.1.0 dengan `.exe`
 
