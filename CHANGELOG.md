@@ -34,6 +34,7 @@ Belum ada versi yang dirilis, jadi semua perubahan masih di bagian **Unreleased*
 - Opsi jalan otomatis saat Windows menyala dari menu klik kanan, khusus `.exe` (#76, PR #133).
 - Studi kasus: masalah, data, dan keputusan di balik CtrlCoco, dengan contoh SQL yang dicocokkan tesnya dan gambar Ringkasan serta Tinjauan mingguan (#85, PR #138 dan #145).
 - Sprite sementara Coco untuk senang, waspada, dan tidur, dibuat skrip `tools/buat_sprite_sementara.py`; pixel art asli menyusul (#71 sampai #73, PR #140).
+- Sprite sementara Coco melompat saat merayakan, menggantikan lingkaran hijau (#146, PR #147).
 
 ### Changed
 
