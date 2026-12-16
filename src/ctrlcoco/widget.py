@@ -3,6 +3,7 @@ from datetime import datetime
 from pathlib import Path
 
 from PySide6.QtCore import Qt, QTimer
+from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (
     QApplication,
     QFileDialog,
@@ -10,11 +11,13 @@ from PySide6.QtWidgets import (
     QMenu,
     QMessageBox,
     QSizePolicy,
+    QSystemTrayIcon,
     QVBoxLayout,
     QWidget,
 )
 
 from ctrlcoco import autostart, export
+from ctrlcoco.aset import folder_aset
 from ctrlcoco.data import DATE_FORMAT, get_daily_log, get_nearest_task
 from ctrlcoco.form_batalkan import FormBatalkanSelesai
 from ctrlcoco.form_log import FormLogHarian
@@ -23,6 +26,7 @@ from ctrlcoco.form_task import FormTambahTask
 from ctrlcoco.form_ubah_task import FormUbahTask
 from ctrlcoco.klik import adalah_klik
 from ctrlcoco.mood import MOODS, get_mood
+from ctrlcoco.pengingat import Pengingat
 from ctrlcoco.perayaan import Perayaan, jenis_perayaan_log
 from ctrlcoco.pesan import (
     pesan_coco,
@@ -95,6 +99,11 @@ class CocoWidget(QWidget):
         layout.addWidget(self.bubble_label, alignment=Qt.AlignHCenter)
         layout.addWidget(self.image_label)
 
+        # Notifikasi deadline (#155): dibuat sebelum refresh pertama, yang sudah bisa
+        # mengirim notifikasi.
+        self.pengingat = Pengingat()
+        self.tray = self._buat_tray()
+
         self.refresh()
 
         # Timer animasi: ganti ke frame berikutnya.
@@ -136,6 +145,9 @@ class CocoWidget(QWidget):
             mood = "tidur"  # refresh pertama gagal: next_frame tetap butuh kondisi
         else:
             self._atur_gelembung(pesan_coco(mood, streak, task, now))
+            teks = self.pengingat.periksa(task, now)
+            if teks is not None:
+                self.beri_notifikasi(teks)
 
         if mood != self.mood:
             self.mood = mood
@@ -144,6 +156,24 @@ class CocoWidget(QWidget):
             if not self.merayakan:
                 self._frame_index = 0
                 self._show_frame()
+
+    def _buat_tray(self) -> QSystemTrayIcon | None:
+        """Ikon CtrlCoco di area notifikasi taskbar, dipakai untuk notifikasi deadline.
+
+        None bila sistem tidak punya area notifikasi: notifikasi dilewati, widget tetap jalan.
+        """
+        if not QSystemTrayIcon.isSystemTrayAvailable():
+            return None
+        tray = QSystemTrayIcon(QIcon(str(folder_aset() / "logo.png")), self)
+        tray.setToolTip("CtrlCoco")
+        tray.show()
+        return tray
+
+    def beri_notifikasi(self, teks: str) -> None:
+        """Notifikasi Windows di pojok kanan bawah, tetap terlihat walau Coco tertutup."""
+        if self.tray is None:
+            return
+        self.tray.showMessage("CtrlCoco", teks, QSystemTrayIcon.MessageIcon.Information, 10_000)
 
     def next_frame(self) -> None:
         """Maju satu frame; setelah frame terakhir kembali ke frame pertama."""

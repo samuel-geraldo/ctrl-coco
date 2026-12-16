@@ -91,6 +91,10 @@ Klik kanan widget lalu pilih **Tambah task…**. Form berisi:
 
 Klik **Simpan**. Jika ada isian yang salah, pesannya muncul di form dengan warna merah, dan isian tidak hilang, jadi bisa langsung diperbaiki. Setelah tersimpan, form tertutup dan widget langsung menampilkan task terdekat. Area baru dan task disimpan sekaligus: jika task gagal disimpan, area baru juga tidak dibuat.
 
+### Notifikasi deadline
+
+Saat deadline task terdekat tinggal 60 menit atau kurang, CtrlCoco mengirim notifikasi Windows di pojok kanan bawah, misalnya *Laporan praktikum: deadline 45 menit lagi.* Notifikasi tetap terlihat walau Coco tertutup jendela lain. Setiap task hanya diingatkan sekali; bila deadline-nya diubah lewat **Ubah task…**, task itu bisa diingatkan lagi. Selama CtrlCoco berjalan, ikonnya ada di area notifikasi taskbar.
+
 ### Mengubah atau menghapus task
 
 Salah ketik judul, salah area, atau deadline berubah? Klik kanan widget lalu pilih **Ubah task…**. Pilih task di bagian atas form (hanya task yang belum selesai, deadline paling awal di atas). Isian area, judul, dan deadline langsung terisi dengan isi task itu, dan aturannya sama dengan form tambah task. Klik **Simpan** untuk menyimpan perubahan.
@@ -327,6 +331,7 @@ src/ctrlcoco/
   data.py      tambah dan baca area, task, daily_log (validasi tanggal ketat)
   streak.py    hitung streak dari daily_log
   mood.py      get_mood(conn, now): waspada, senang, atau tidur
+  pengingat.py kapan notifikasi deadline dikirim: 60 menit, sekali per task (tanpa Qt)
   pesan.py     kalimat gelembung bicara Coco (tanpa Qt)
   klik.py      membedakan klik dari seret (tanpa Qt)
   perayaan.py  kapan Coco merayakan (tanpa Qt)
