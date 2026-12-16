@@ -11,6 +11,10 @@ Semua perubahan penting pada CtrlCoco dicatat di berkas ini. Formatnya mengikuti
 - Opsi jalan otomatis saat Windows menyala dari menu klik kanan, khusus `.exe` (#76, PR #133).
 - Studi kasus: masalah, data, dan keputusan di balik CtrlCoco, dengan contoh SQL yang dicocokkan tesnya dan gambar Ringkasan serta Tinjauan mingguan (#85, PR #138 dan #145).
 
+### Fixed
+
+- CtrlCoco tetap bisa dibuka tanpa modul registri Windows (`winreg`); menu jalan otomatis cukup nonaktif (#150, PR #152).
+
 ## [0.1.0] - 2026-12-16
 
 ### Added
