@@ -93,7 +93,7 @@ Klik **Simpan**. Jika ada isian yang salah, pesannya muncul di form dengan warna
 
 ### Notifikasi deadline
 
-Saat deadline task terdekat tinggal 60 menit atau kurang, CtrlCoco mengirim notifikasi Windows di pojok kanan bawah, misalnya *Laporan praktikum: deadline 45 menit lagi.* Notifikasi tetap terlihat walau Coco tertutup jendela lain. Setiap task hanya diingatkan sekali; bila deadline-nya diubah lewat **Ubah task…**, task itu bisa diingatkan lagi. Selama CtrlCoco berjalan, ikonnya ada di area notifikasi taskbar.
+Saat deadline task terdekat tinggal 60 menit atau kurang, CtrlCoco mengirim notifikasi Windows di pojok kanan bawah, misalnya *Laporan praktikum: deadline 45 menit lagi.* Notifikasi tetap terlihat walau Coco tertutup jendela lain. Setiap task hanya diingatkan sekali; bila deadline-nya diubah lewat **Ubah task…**, task itu bisa diingatkan lagi. Selama CtrlCoco berjalan, ikonnya ada di area notifikasi taskbar. Klik ikon itu untuk memunculkan Coco di depan jendela lain, atau klik kanan untuk memilih **Tampilkan Coco** atau **Keluar**.
 
 ### Mengubah atau menghapus task
 
