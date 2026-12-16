@@ -148,3 +148,15 @@ def test_ringkasan_data_contoh_sesuai_seed_demo():
         "4 area dengan 23 task: Kuliah (6 dari 8 selesai), Portofolio (3 dari 6), "
         "Olahraga (5 dari 5), Bahasa Inggris (2 dari 4)"
     ) in README
+
+
+def test_lokasi_data_menjelaskan_cadangan_dan_cara_memulihkan():
+    # #153: pengguna tahu di mana cadangan disimpan dan bagaimana memakainya.
+    bagian = README.split("### Lokasi data", 1)[1].split("\n### ", 1)[0]
+    assert r"%APPDATA%\CtrlCoco\cadangan" in bagian
+    assert "7" in bagian
+    assert "memulihkan" in bagian.lower()
+
+
+def test_struktur_proyek_memuat_cadangan_py():
+    assert "cadangan.py" in README

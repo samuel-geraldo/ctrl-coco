@@ -169,6 +169,18 @@ python -m ctrlcoco
 
 Database harian disimpan di `%APPDATA%\CtrlCoco\ctrlcoco.db` (folder dibuat otomatis), jadi tidak bergantung pada folder tempat widget dijalankan dan tidak ikut masuk repo.
 
+Setiap kali CtrlCoco dibuka, satu cadangan per hari disimpan di `%APPDATA%\CtrlCoco\cadangan\ctrlcoco-YYYY-MM-DD.db`, sebelum skema database diperbarui. Hanya 7 cadangan terbaru yang disimpan. Bila cadangan gagal dibuat (misalnya disk penuh), CtrlCoco tetap terbuka seperti biasa.
+
+Cara memulihkan dari cadangan: tutup CtrlCoco (klik kanan, Keluar), lalu di CMD:
+
+```bat
+cd /d "%APPDATA%\CtrlCoco"
+ren ctrlcoco.db ctrlcoco-rusak.db
+copy cadangan\ctrlcoco-2026-12-16.db ctrlcoco.db
+```
+
+Ganti tanggalnya dengan cadangan yang ingin dipakai, lalu buka CtrlCoco lagi.
+
 ### Mencoba dengan data contoh
 
 Untuk melihat widget terisi tanpa menyentuh data harianmu, jalankan skrip data contoh. Skrip menulis ke `demo.db` yang terpisah, dan menolak menimpa database yang sudah berisi.
@@ -192,6 +204,8 @@ Untuk mengisi ulang, hapus `demo.db` lalu jalankan skripnya lagi.
 **Butuh akun atau internet?** Tidak: semua data lokal, tanpa akun dan jaringan.
 
 **Di mana datanya disimpan?** Di `%APPDATA%\CtrlCoco\ctrlcoco.db`, lihat [Lokasi data](#lokasi-data).
+
+**Kalau database rusak atau terhapus?** Pulihkan dari cadangan harian di `%APPDATA%\CtrlCoco\cadangan`, lihat [Lokasi data](#lokasi-data).
 
 **Apakah gambar Coco ini sudah final?** Belum. Sprite waspada, senang, tidur, dan lompat (perayaan) masih sementara (buatan skrip) sampai pixel art aslinya selesai digambar, lihat [Sprite](#sprite).
 
@@ -303,6 +317,7 @@ Aturan lengkap, palet warna, langkah menggambar di Piskel, dan cara mencobanya a
 ```text
 src/ctrlcoco/
   db.py        koneksi SQLite, skema, lokasi database
+  cadangan.py  cadangan database harian, 7 terbaru (tanpa Qt)
   data.py      tambah dan baca area, task, daily_log (validasi tanggal ketat)
   streak.py    hitung streak dari daily_log
   mood.py      get_mood(conn, now): waspada, senang, atau tidur
