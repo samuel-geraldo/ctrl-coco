@@ -176,3 +176,9 @@ def test_fitur_menjelaskan_notifikasi_deadline():
     assert "### Notifikasi deadline" in fitur
     assert "60 menit" in fitur
     assert "pengingat.py" in README
+
+
+def test_notifikasi_menjelaskan_menu_ikon_tray():
+    # #159: klik ikon tray dan menunya.
+    fitur = isi_bagian("Fitur")
+    assert "**Tampilkan Coco**" in fitur
