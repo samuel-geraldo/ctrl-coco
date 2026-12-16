@@ -26,6 +26,7 @@ Belum ada versi yang dirilis, jadi semua perubahan masih di bagian **Unreleased*
 - Build `CtrlCoco.exe` dengan PyInstaller sebagai artifact di GitHub Actions (#75, PR #114).
 - Skrip tangkapan layar untuk README (#88, PR #117).
 - Gambar widget (senang, waspada, tidur) dan jendela Ringkasan di README (#77, PR #143).
+- Workflow rilis: tag versi membuat draft GitHub Release dengan `.exe`, SHA256, dan catatan dari CHANGELOG (#78, PR #144).
 - Panduan menggambar sprite (#70, PR #103).
 - Lisensi MIT untuk kode, dengan nama, logo, dan karakter Coco dikecualikan (#87, PR #115).
 - Tes otomatis, lint ruff, dan laporan cakupan tes di CI (#15, #67, dan #68, PR #16, #97, dan #125).
