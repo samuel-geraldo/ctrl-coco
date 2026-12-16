@@ -168,3 +168,11 @@ def test_fitur_menjelaskan_ubah_dan_hapus_task():
     assert "**Ubah task…**" in fitur
     assert "### Mengubah atau menghapus task" in README
     assert "form_ubah_task.py" in README
+
+
+def test_fitur_menjelaskan_notifikasi_deadline():
+    # #155: notifikasi Windows dijelaskan, beserta batas 60 menit dan sekali per task.
+    fitur = isi_bagian("Fitur")
+    assert "### Notifikasi deadline" in fitur
+    assert "60 menit" in fitur
+    assert "pengingat.py" in README
