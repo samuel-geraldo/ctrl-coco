@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from ctrlcoco import data, db
+from ctrlcoco.analytics import tinjauan_mingguan
 from ctrlcoco.mood import get_mood
 from ctrlcoco.streak import get_streak
 
@@ -78,9 +79,9 @@ def test_empat_area_dengan_completion_rate_berbeda(demo):
         " FROM task JOIN area ON area.id = task.area_id GROUP BY area.name ORDER BY area.name"
     ).fetchall()
     assert [tuple(r) for r in rows] == [
-        ("Bahasa Inggris", 1, 3),
+        ("Bahasa Inggris", 2, 4),
         ("Kuliah", 6, 8),
-        ("Olahraga", 4, 4),
+        ("Olahraga", 5, 5),
         ("Portofolio", 3, 6),
     ]
 
@@ -91,9 +92,9 @@ def test_task_ada_di_setiap_kategori(demo):
     todo = [t for t in tasks if t["status"] == "todo"]
     tepat_waktu = [t for t in done if t["deadline"] and t["completed_at"] <= t["deadline"]]
     terlambat = [t for t in done if t["deadline"] and t["completed_at"] > t["deadline"]]
-    assert len(tasks) == 21
-    assert len(tepat_waktu) == 9
-    assert len(terlambat) == 3
+    assert len(tasks) == 23
+    assert len(tepat_waktu) == 10
+    assert len(terlambat) == 4
     assert sum(1 for t in tepat_waktu if t["completed_at"] == t["deadline"]) == 1
     assert sum(1 for t in done if t["deadline"] is None) == 2
     assert sum(1 for t in todo if t["deadline"] is not None) == 5
@@ -107,6 +108,13 @@ def test_task_terdekat_deadline_hari_ini_dan_coco_waspada(demo):
     # Deadline 23:59 hari ini selalu kurang dari 24 jam dari jam berapa pun di hari itu.
     for jam in (0, 9, 23):
         assert get_mood(demo, TODAY.replace(hour=jam)) == "waspada"
+
+
+def test_tinjauan_mingguan_demo_tidak_kosong(demo):
+    # #148: minggu terakhir punya task selesai (satu tepat waktu, satu terlambat).
+    hasil = tinjauan_mingguan(demo, TODAY)
+    assert hasil.task_selesai == 2
+    assert hasil.task_terlambat == 1
 
 
 def test_tidak_ada_todo_yang_sudah_terlambat(demo):

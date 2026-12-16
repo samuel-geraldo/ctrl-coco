@@ -140,3 +140,11 @@ def test_tautan_anchor_internal_menunjuk_ke_judul_yang_ada():
     judul = {slug(j) for j in re.findall(r"^#{2,3} (.+)$", TANPA_KODE, flags=re.MULTILINE)}
     for anchor in re.findall(r"\]\(#([^)]+)\)", README):
         assert anchor in judul, anchor
+
+
+def test_ringkasan_data_contoh_sesuai_seed_demo():
+    # #148: angka di README sama dengan isi scripts/seed_demo.py.
+    assert (
+        "4 area dengan 23 task: Kuliah (6 dari 8 selesai), Portofolio (3 dari 6), "
+        "Olahraga (5 dari 5), Bahasa Inggris (2 dari 4)"
+    ) in README

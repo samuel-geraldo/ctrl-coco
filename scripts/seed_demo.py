@@ -41,13 +41,17 @@ TASK_DEMO = (
     ("Portofolio", "Buat halaman portofolio", (-15, "09:00"), (3, "20:00"), None),
     ("Portofolio", "Rekam video demo aplikasi", (-8, "09:00"), (10, "20:00"), None),
     ("Portofolio", "Daftar ide proyek berikutnya", (-4, "09:00"), None, None),
-    # Olahraga: 4 task, semua selesai (100%); 1 tanpa deadline, 3 tepat waktu.
+    # Olahraga: 5 task, semua selesai (100%); 1 tanpa deadline, 4 tepat waktu.
     ("Olahraga", "Lari 5 km", (-57, "09:00"), (-54, "07:00"), (-54, "06:30")),
     ("Olahraga", "Daftar kelas renang", (-42, "09:00"), None, (-41, "16:00")),
     ("Olahraga", "Jalan pagi 7 hari", (-27, "09:00"), (-20, "08:00"), (-21, "07:30")),
     ("Olahraga", "Peregangan setelah belajar", (-13, "09:00"), (-9, "21:00"), (-10, "20:00")),
-    # Bahasa Inggris: 3 task, 1 selesai (33%) dan terlambat.
+    # Selesai minggu ini, supaya Tinjauan mingguan tidak kosong (#148).
+    ("Olahraga", "Lari pagi 3 km", (-6, "09:00"), (-2, "07:00"), (-3, "06:45")),
+    # Bahasa Inggris: 4 task, 2 selesai (50%) dan keduanya terlambat.
     ("Bahasa Inggris", "Hafalkan 50 kosakata baru", (-36, "09:00"), (-29, "21:00"), (-27, "20:00")),
+    # Selesai minggu ini, sehari setelah deadline: task terlambat di Tinjauan mingguan.
+    ("Bahasa Inggris", "Baca artikel bahasa Inggris", (-5, "09:00"), (-3, "21:00"), (-2, "20:00")),
     ("Bahasa Inggris", "Latihan menulis esai pendek", (-11, "09:00"), (14, "21:00"), None),
     ("Bahasa Inggris", "Tonton film tanpa subtitle", (-6, "09:00"), None, None),
 )
