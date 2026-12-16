@@ -52,6 +52,7 @@ Belum ada versi yang dirilis, jadi semua perubahan masih di bagian **Unreleased*
 - Daftar di form Selesaikan task dimuat ulang bila task tidak ditemukan (#53, PR #59).
 - Aset ditemukan dengan benar saat berjalan dari `.exe` (#74, PR #113).
 - Koneksi database ditutup saat aplikasi keluar dan di dalam tes (#127, PR #129).
+- Gelembung bicara Coco tidak lagi terpotong saat kalimatnya panjang (#141, PR #142).
 
 ### Removed
 
