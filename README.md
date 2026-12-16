@@ -49,7 +49,7 @@ Proyek ini sekaligus latihan membangun aplikasi kecil secara utuh dan rapi: desa
   <img src="docs/gambar/ringkasan.png" alt="Jendela Ringkasan: heatmap hari valid, completion rate per area, dan statistik lain dari data contoh" width="382">
 </p>
 
-Semua gambar di atas dibuat otomatis dari data contoh fiktif (lihat [Membuat gambar README](#membuat-gambar-readme)), bukan dari data pribadi. Gambar Coco saat ini masih **sementara**: pixel art sederhana buatan skrip untuk waspada, senang, dan tidur, sedangkan perayaan masih memakai lingkaran hijau. Pixel art asli menyusul; cara mengganti gambarnya ada di bagian [Sprite](#sprite).
+Semua gambar di atas dibuat otomatis dari data contoh fiktif (lihat [Membuat gambar README](#membuat-gambar-readme)), bukan dari data pribadi. Gambar Coco saat ini masih **sementara**: pixel art sederhana buatan skrip untuk waspada, senang, tidur, dan lompatan saat merayakan. Pixel art asli menyusul; cara mengganti gambarnya ada di bagian [Sprite](#sprite).
 
 ### Coco dan suasana hatinya
 
@@ -193,7 +193,7 @@ Untuk mengisi ulang, hapus `demo.db` lalu jalankan skripnya lagi.
 
 **Di mana datanya disimpan?** Di `%APPDATA%\CtrlCoco\ctrlcoco.db`, lihat [Lokasi data](#lokasi-data).
 
-**Apakah gambar Coco ini sudah final?** Belum. Sprite waspada, senang, dan tidur masih sementara (buatan skrip), dan perayaan masih berupa lingkaran hijau sampai pixel art aslinya selesai digambar, lihat [Sprite](#sprite).
+**Apakah gambar Coco ini sudah final?** Belum. Sprite waspada, senang, tidur, dan lompat (perayaan) masih sementara (buatan skrip) sampai pixel art aslinya selesai digambar, lihat [Sprite](#sprite).
 
 **Bagaimana mencoba tanpa mengisi data sendiri?** Pakai data contoh, lihat [Mencoba dengan data contoh](#mencoba-dengan-data-contoh).
 
@@ -289,7 +289,7 @@ Widget membaca frame animasi dari `assets/sprites/<kondisi>_<n>.png`, misalnya `
 - Kondisi yang belum punya file memakai gambar sementara, jadi sebagian sprite boleh menyusul
 - Sprite baru terbaca saat widget dibuka ulang
 
-Sprite `senang`, `waspada`, dan `tidur` yang ada sekarang **sementara**: digambar oleh [`tools/buat_sprite_sementara.py`](tools/buat_sprite_sementara.py) dari bentuk sederhana, tanpa aset luar, dan belum menggantikan pixel art asli (#71 sampai #73). Lisensinya mengikuti sprite Coco di [assets/LICENSE-ASSETS.md](assets/LICENSE-ASSETS.md). Membuat ulang, dari akar repo:
+Sprite `senang`, `waspada`, `tidur`, dan `lompat` yang ada sekarang **sementara**: digambar oleh [`tools/buat_sprite_sementara.py`](tools/buat_sprite_sementara.py) dari bentuk sederhana, tanpa aset luar, dan belum menggantikan pixel art asli (#71 sampai #73, dan #40 untuk lompat). Lisensinya mengikuti sprite Coco di [assets/LICENSE-ASSETS.md](assets/LICENSE-ASSETS.md). Membuat ulang, dari akar repo:
 
 ```bat
 pip install -r requirements-tools.txt
