@@ -138,6 +138,51 @@ def simpan_task_baru(
         return _sisipkan_task(conn, area_id, judul, deadline or None, now)
 
 
+def _pastikan_todo(conn: sqlite3.Connection, task_id: int) -> None:
+    """ValueError bila task tidak ada atau sudah selesai."""
+    ada = conn.execute("SELECT status FROM task WHERE id = ?", (task_id,)).fetchone()
+    if ada is None:
+        raise ValueError(f"Task tidak ditemukan: {task_id}")
+    if ada[0] != "todo":
+        raise ValueError("Task yang sudah selesai tidak bisa diubah atau dihapus")
+
+
+def ubah_task(
+    conn: sqlite3.Connection,
+    task_id: int,
+    teks_area: str,
+    judul: str,
+    teks_deadline: str | None,
+) -> None:
+    """Ubah area, judul, dan deadline task 'todo'. Aturannya sama dengan simpan_task_baru.
+
+    Area lama dipakai bila namanya sama tanpa beda huruf besar-kecil, selain itu area
+    baru dibuat. Deadline kosong berarti tanpa deadline. Semua atau tidak sama sekali:
+    bila task tidak ditemukan atau isian salah, area baru ikut dibatalkan.
+    status, created_at, dan completed_at tidak berubah.
+    """
+    nama_area = _wajib_isi(teks_area, "Nama area wajib diisi")
+    judul = _wajib_isi(judul, "Judul task wajib diisi")
+    deadline = (teks_deadline or "").strip() or None
+    if deadline is not None:
+        _check_format(deadline, TIME_FORMAT, "deadline", "YYYY-MM-DD HH:MM")
+    with conn:
+        _pastikan_todo(conn, task_id)
+        ada = conn.execute("SELECT id FROM area WHERE name = ?", (nama_area,)).fetchone()
+        area_id = ada[0] if ada else _sisipkan_area(conn, nama_area)
+        conn.execute(
+            "UPDATE task SET area_id = ?, title = ?, deadline = ? WHERE id = ?",
+            (area_id, judul, deadline, task_id),
+        )
+
+
+def hapus_task(conn: sqlite3.Connection, task_id: int) -> None:
+    """Hapus task 'todo'. Task selesai tetap disimpan sebagai riwayat untuk Ringkasan."""
+    with conn:
+        _pastikan_todo(conn, task_id)
+        conn.execute("DELETE FROM task WHERE id = ?", (task_id,))
+
+
 def list_tasks(conn: sqlite3.Connection, status: str | None = None) -> list[sqlite3.Row]:
     """Semua task, atau hanya yang berstatus 'todo' / 'done'."""
     if status is None:
