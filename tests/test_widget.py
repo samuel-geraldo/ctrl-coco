@@ -1317,3 +1317,59 @@ def test_hapus_task_terdekat_langsung_memperbarui_gelembung(app, conn, monkeypat
     # Tanpa menunggu timer refresh: task terdekat sudah hilang, Coco tidak waspada lagi.
     assert w.mood != "waspada"
     assert "Laporan" not in w.bubble_label.text()
+
+
+# --- Notifikasi deadline (#155) ---
+
+@pytest.fixture
+def notifikasi(monkeypatch):
+    """Catat notifikasi yang dikirim widget, tanpa tray sungguhan."""
+    dikirim = []
+    monkeypatch.setattr(CocoWidget, "beri_notifikasi", lambda self, teks: dikirim.append(teks))
+    return dikirim
+
+
+def test_notifikasi_saat_deadline_tinggal_satu_jam(app, conn, notifikasi):
+    area_id = data.add_area(conn, "Kuliah")
+    data.add_task(conn, area_id, "Laporan", deadline="2026-03-10 10:15", now=NOW)
+    w = CocoWidget(conn)
+    w.refresh(NOW)  # 45 menit lagi
+    assert notifikasi == ["Laporan: deadline 45 menit lagi."]
+
+
+def test_notifikasi_hanya_sekali_per_task(app, conn, notifikasi):
+    area_id = data.add_area(conn, "Kuliah")
+    data.add_task(conn, area_id, "Laporan", deadline="2026-03-10 10:15", now=NOW)
+    w = CocoWidget(conn)
+    w.refresh(NOW)
+    w.refresh(NOW + timedelta(minutes=1))
+    w.refresh(NOW + timedelta(minutes=30))
+    assert len(notifikasi) == 1
+
+
+def test_tanpa_notifikasi_bila_deadline_masih_jauh(app, conn, notifikasi):
+    siapkan_kondisi(conn, "waspada")  # deadline 18:00, 8 jam lagi
+    w = CocoWidget(conn)
+    w.refresh(NOW)
+    assert notifikasi == []
+
+
+def test_tray_tidak_tersedia_widget_tetap_jalan(app, conn, monkeypatch):
+    monkeypatch.setattr(widget_module.QSystemTrayIcon, "isSystemTrayAvailable",
+                        staticmethod(lambda: False))
+    w = CocoWidget(conn)
+    assert w.tray is None
+    w.beri_notifikasi("Laporan: deadline 45 menit lagi.")  # tidak error
+
+
+def test_tray_tersedia_menampilkan_pesan(app, conn, monkeypatch):
+    monkeypatch.setattr(widget_module.QSystemTrayIcon, "isSystemTrayAvailable",
+                        staticmethod(lambda: True))
+    w = CocoWidget(conn)
+    assert w.tray is not None
+    assert w.tray.toolTip() == "CtrlCoco"
+    assert not w.tray.icon().isNull()
+    pesan = []
+    monkeypatch.setattr(w.tray, "showMessage", lambda *args: pesan.append(args[:2]))
+    w.beri_notifikasi("Laporan: deadline 45 menit lagi.")
+    assert pesan == [("CtrlCoco", "Laporan: deadline 45 menit lagi.")]
