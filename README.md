@@ -262,6 +262,22 @@ Hasilnya `dist\CtrlCoco.exe`. Database tetap di `%APPDATA%\CtrlCoco\ctrlcoco.db`
 
 Tanpa membangun sendiri: di GitHub, tab **Actions**, workflow **build-exe**, pilih **Run workflow**, lalu unduh artifact **CtrlCoco-exe** dari halaman hasilnya. Workflow yang sama berjalan pada pull request yang mengubah `src/`, `assets/`, atau `packaging/`.
 
+### Membuat rilis
+
+Rilis dibuat oleh workflow **rilis** saat tag versi didorong ke GitHub. Hasilnya **draft**, jadi belum terlihat publik sebelum diperiksa.
+
+1. Di `CHANGELOG.md`, ganti judul `## [Unreleased]` menjadi versi dan tanggal, misalnya `## [0.1.0] - 2026-12-20`, lewat pull request seperti biasa.
+2. Setelah di-merge, dari akar repo di branch `main` yang terbaru:
+
+   ```bat
+   git pull
+   git tag v0.1.0
+   git push origin v0.1.0
+   ```
+
+3. Workflow membangun `CtrlCoco.exe` dengan resep **build-exe** (termasuk uji asap), menghitung SHA256, menyusun catatan rilis dari bagian CHANGELOG versi itu dengan [`scripts/catatan_rilis.py`](scripts/catatan_rilis.py), lalu membuat draft Release dengan `.exe` dan `.sha256` terlampir. Bila CHANGELOG belum punya bagian untuk versi itu, workflow gagal dan tidak ada draft yang dibuat.
+4. Buka tab **Releases**, periksa draft-nya, lalu klik **Publish release**.
+
 ## Untuk pengembang
 
 ### Sprite
@@ -318,6 +334,7 @@ scripts/
   seed_demo.py data contoh 60 hari ke database terpisah
   tangkapan_layar.py membuat gambar README
   badge_cakupan.py membuat badge cakupan tes (dipakai CI)
+  catatan_rilis.py menyusun catatan GitHub Release dari CHANGELOG (dipakai CI)
 tools/
   buat_sprite_sementara.py membuat sprite sementara Coco (butuh Pillow)
 tests/         pytest, database di memori, widget diuji tanpa layar
