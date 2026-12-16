@@ -68,14 +68,42 @@ def test_v010_memuat_fitur_yang_sudah_ada_di_main_dan_tercentang(fitur):
     assert [centang for centang, teks in v010 if fitur in teks] == ["x"]
 
 
-def test_v010_menyisakan_empat_butir_yang_belum_selesai():
+def test_v010_menyisakan_tiga_butir_yang_belum_selesai():
     v010, _ = peta_per_versi()
     belum = [teks for centang, teks in v010 if centang == " "]
-    assert len(belum) == 4
-    for teks, kata in zip(
-        belum, ("Sprite", "README bergambar", "CHANGELOG", "Release v0.1.0"), strict=True
-    ):
+    for teks, kata in zip(belum, ("Sprite", "CHANGELOG", "Release v0.1.0"), strict=True):
         assert kata in teks
+
+
+def test_readme_bergambar_sudah_dicentang():
+    v010, _ = peta_per_versi()
+    assert [centang for centang, teks in v010 if "README bergambar" in teks] == ["x"]
+
+
+GAMBAR_FITUR = (
+    "docs/gambar/widget_senang.png",
+    "docs/gambar/widget_waspada.png",
+    "docs/gambar/widget_tidur.png",
+    "docs/gambar/ringkasan.png",
+)
+
+
+@pytest.mark.parametrize("gambar", GAMBAR_FITUR)
+def test_fitur_menampilkan_gambar_dari_skrip_tangkapan_layar(gambar):
+    # #77: gambar widget (tiga kondisi Coco) dan Ringkasan tampil di bagian Fitur.
+    assert f'src="{gambar}"' in isi_bagian("Fitur")
+    assert (REPO / gambar).is_file()
+
+
+def test_semua_gambar_fitur_punya_teks_alternatif():
+    fitur = isi_bagian("Fitur")
+    for gambar in GAMBAR_FITUR:
+        cocok = re.search(rf'<img src="{re.escape(gambar)}" alt="([^"]+)"', fitur)
+        assert cocok, gambar
+
+
+def test_readme_tidak_lagi_menyebut_tangkapan_layar_menyusul():
+    assert "begitu pula tangkapan layar" not in README
 
 
 def test_v020_hanya_berisi_jalan_otomatis_studi_kasus_dan_rilisnya():
