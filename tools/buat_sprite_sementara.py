@@ -1,7 +1,7 @@
-"""Membuat sprite SEMENTARA Coco (senang, waspada, tidur) ke assets/sprites/.
+"""Membuat sprite SEMENTARA Coco (senang, waspada, tidur, lompat) ke assets/sprites/.
 
 Digambar dari bentuk sederhana dengan warna palet docs/sprite.md, tanpa aset luar, sampai
-pixel art asli dari Piskel selesai (#71-#73). Hasilnya selalu sama setiap dijalankan.
+pixel art asli dari Piskel selesai (#71-#73; lompat #146). Hasilnya selalu sama setiap dijalankan.
 
 Dari akar repo:
     pip install -r requirements-tools.txt
@@ -134,6 +134,34 @@ def tidur(napas_badan, napas_kepala, huruf_z):
     return gambar
 
 
+def bintang(draw, x, y):
+    """Kilau kecil berbentuk plus, tanda Coco sedang merayakan."""
+    draw.rectangle((x - 1, y - 3, x + 1, y + 3), fill=KUNING)
+    draw.rectangle((x - 3, y - 1, x + 3, y + 1), fill=KUNING)
+
+
+def lompat(naik, ujung_ekor, kilau):
+    """Coco senang yang melompat. `naik` = berapa piksel badan terangkat dari lantai.
+
+    Nilai negatif berarti berjongkok (ancang-ancang): sosok dipipihkan, kaki tetap di lantai.
+    """
+    sosok = senang(ujung_ekor)
+    gambar, draw = kanvas()
+    if naik > 0:
+        # Bayangan di lantai mengecil saat Coco makin tinggi; sosok menutupi bagian atasnya.
+        lebar = 12 - naik // 2
+        draw.ellipse((32 - lebar, 60, 32 + lebar, 63), fill=BAYANG)
+        # Geser ke atas: baris kosong di atas kepala dibuang.
+        gambar.alpha_composite(sosok.crop((0, naik, UKURAN, UKURAN)), (0, 0))
+    elif naik < 0:
+        gambar.alpha_composite(sosok.resize((UKURAN, UKURAN + naik), Image.NEAREST), (0, -naik))
+    else:
+        gambar.alpha_composite(sosok)
+    for x, y in kilau:
+        bintang(draw, x, y)
+    return gambar
+
+
 def semua_frame():
     """Frame tiap kondisi, urut menurut nomor berkasnya."""
     z_kecil = (40, 24, 4)
@@ -149,6 +177,12 @@ def semua_frame():
             tidur(1, 0, [z_kecil]),
             tidur(2, 1, [z_kecil, z_besar]),
             tidur(1, 0, [z_besar]),
+        ],
+        # Ancang-ancang, melayang dengan kilau, mendarat. 3 frame x 200 ms = satu lompatan.
+        "lompat": [
+            lompat(-4, (56, 46), []),
+            lompat(8, (57, 30), [(7, 10), (57, 8)]),
+            lompat(3, (58, 40), [(5, 20)]),
         ],
     }
 
