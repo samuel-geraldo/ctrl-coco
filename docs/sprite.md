@@ -4,7 +4,7 @@ Panduan ini berisi aturan menggambar sprite Coco supaya semua kondisi konsisten 
 
 ## Status saat ini
 
-Sprite `senang`, `waspada`, dan `tidur` di `assets/sprites/` masih **sementara**, dibuat oleh `tools/buat_sprite_sementara.py` (Pillow, tanpa aset luar) dan belum punya berkas `.piskel`. Pixel art asli tetap dikerjakan di #71 sampai #73 mengikuti panduan ini.
+Sprite `senang`, `waspada`, `tidur`, dan `lompat` di `assets/sprites/` masih **sementara**, dibuat oleh `tools/buat_sprite_sementara.py` (Pillow, tanpa aset luar) dan belum punya berkas `.piskel`. Pixel art asli tetap dikerjakan di #71 sampai #73 mengikuti panduan ini.
 
 Saat menggantinya, hapus dulu semua `<kondisi>_<n>.png` lama milik kondisi itu. Bila gambar baru hanya 2 frame sedangkan `senang_3.png` dan `senang_4.png` masih tertinggal, widget akan memutar campuran gambar lama dan baru. Jangan menjalankan skrip itu lagi sesudahnya, karena skrip menimpa ketiga kondisi.
 
@@ -66,7 +66,7 @@ Kondisi yang belum punya berkas memakai gambar sementara (lingkaran berwarna), j
 
 - Dua frame cukup untuk gerak sederhana, misalnya berkedip atau bernapas. Frame 2 sebaiknya hanya sedikit berbeda dari frame 1, supaya gerakannya halus.
 - Tiap kondisi boleh 2 sampai 4 frame. Bila jumlahnya diubah, perbarui tabel ini; tes `tests/test_sprite_sementara.py` mencocokkannya dengan berkas.
-- Selama `lompat_<n>.png` belum ada, perayaan memakai gambar sementara (lingkaran hijau).
+- `lompat` sementara: ancang-ancang, melayang dengan kilau, lalu mendarat (#146). Bila berkasnya dihapus, perayaan kembali memakai lingkaran hijau.
 
 ## Kecepatan animasi
 
