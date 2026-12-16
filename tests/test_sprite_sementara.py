@@ -1,4 +1,4 @@
-"""Penjaga sprite sementara Coco (#71-#73), buatan tools/buat_sprite_sementara.py.
+"""Penjaga sprite sementara Coco (#71-#73, lompat #146), buatan tools/buat_sprite_sementara.py.
 
 Header PNG dibaca langsung dan gambarnya lewat QImage, jadi tes tidak butuh Pillow.
 """
@@ -20,6 +20,8 @@ REPO = Path(__file__).resolve().parents[1]
 SKRIP = "tools/buat_sprite_sementara.py"
 NOW = datetime(2026, 3, 10, 9, 30)
 JENIS_RGBA = 6  # kolom "color type" di header PNG: truecolor dengan alfa
+# Tiga kondisi Coco ditambah lompat untuk perayaan (#146).
+SEMUA = (*MOODS, "lompat")
 
 
 def berkas_frame(kondisi):
@@ -61,14 +63,14 @@ def test_skrip_pembuat_ada_dan_pillow_hanya_dependensi_alat():
     assert "pillow" not in (REPO / "requirements.txt").read_text(encoding="utf-8").lower()
 
 
-@pytest.mark.parametrize("kondisi", MOODS)
+@pytest.mark.parametrize("kondisi", SEMUA)
 def test_ada_2_sampai_4_frame_bernomor_urut(kondisi):
     nama = [p.name for p in berkas_frame(kondisi)]
     assert 2 <= len(nama) <= 4
     assert nama == [f"{kondisi}_{n}.png" for n in range(1, len(nama) + 1)]
 
 
-@pytest.mark.parametrize("kondisi", MOODS)
+@pytest.mark.parametrize("kondisi", SEMUA)
 def test_setiap_frame_64x64_rgba(kondisi):
     berkas = berkas_frame(kondisi)
     assert berkas
@@ -76,7 +78,7 @@ def test_setiap_frame_64x64_rgba(kondisi):
         assert header_png(path) == (64, 64, 8, JENIS_RGBA), path.name
 
 
-@pytest.mark.parametrize("kondisi", MOODS)
+@pytest.mark.parametrize("kondisi", SEMUA)
 def test_setiap_frame_punya_latar_transparan_dan_tepi_tajam(app, kondisi):
     berkas = berkas_frame(kondisi)
     assert berkas
@@ -87,7 +89,7 @@ def test_setiap_frame_punya_latar_transparan_dan_tepi_tajam(app, kondisi):
         assert alfa == {0, 255}, path.name
 
 
-@pytest.mark.parametrize("kondisi", MOODS)
+@pytest.mark.parametrize("kondisi", SEMUA)
 def test_frame_tidak_semuanya_sama(app, kondisi):
     gambar = [QImage(str(p)) for p in berkas_frame(kondisi)]
     assert any(g != gambar[0] for g in gambar[1:])
@@ -95,7 +97,7 @@ def test_frame_tidak_semuanya_sama(app, kondisi):
 
 # --- dimuat widget ---
 
-@pytest.mark.parametrize("kondisi", MOODS)
+@pytest.mark.parametrize("kondisi", SEMUA)
 def test_load_frames_memuat_semua_berkas(app, kondisi):
     frames = load_frames(kondisi)
     assert len(frames) == len(berkas_frame(kondisi))
@@ -125,6 +127,19 @@ def test_sprite_waspada_menang_atas_senang(app, conn):
     assert tampilan("waspada") != tampilan("senang")
 
 
+def test_perayaan_menampilkan_sprite_lompat(app, conn):
+    w = CocoWidget(conn)
+    w.refresh(NOW)
+    w.mulai_perayaan("Hore!", 1000)
+    assert w.image_label.pixmap().toImage() == tampilan("lompat")
+    w.next_frame()
+    assert w.image_label.pixmap().toImage() == load_frames("lompat")[1].toImage()
+
+
+def test_lompat_berbeda_dari_ketiga_kondisi(app):
+    assert all(tampilan("lompat") != tampilan(kondisi) for kondisi in MOODS)
+
+
 def test_ketiga_kondisi_tampil_berbeda(app):
     gambar = [tampilan(kondisi) for kondisi in MOODS]
     assert all(a != b for i, a in enumerate(gambar) for b in gambar[i + 1 :])
@@ -132,7 +147,7 @@ def test_ketiga_kondisi_tampil_berbeda(app):
 
 # --- dokumen ---
 
-@pytest.mark.parametrize("kondisi", MOODS)
+@pytest.mark.parametrize("kondisi", SEMUA)
 def test_jumlah_frame_sama_dengan_tabel_panduan(kondisi):
     panduan = (REPO / "docs" / "sprite.md").read_text(encoding="utf-8")
     baris = re.search(rf"^\| `{kondisi}` \| (\d+) \|", panduan, re.MULTILINE)
@@ -148,3 +163,8 @@ def test_readme_menyebut_sprite_sementara_buatan_skrip():
     assert "assets/LICENSE-ASSETS.md" in bagian
     assert "lingkaran berwarna per kondisi" not in readme
     assert "Kenapa Coco masih berupa lingkaran berwarna" not in readme
+
+
+def test_readme_tidak_lagi_menyebut_lingkaran_hijau():
+    readme = (REPO / "README.md").read_text(encoding="utf-8")
+    assert "lingkaran hijau" not in readme
