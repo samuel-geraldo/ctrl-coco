@@ -2,9 +2,16 @@
 
 Semua perubahan penting pada CtrlCoco dicatat di berkas ini. Formatnya mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-Belum ada versi yang dirilis, jadi semua perubahan masih di bagian **Unreleased**. Judul versi, tanggal, dan tautan perbandingan antarversi ditambahkan saat rilis.
-
 ## [Unreleased]
+
+## [0.2.0] - 2026-12-16
+
+### Added
+
+- Opsi jalan otomatis saat Windows menyala dari menu klik kanan, khusus `.exe` (#76, PR #133).
+- Studi kasus: masalah, data, dan keputusan di balik CtrlCoco, dengan contoh SQL yang dicocokkan tesnya dan gambar Ringkasan serta Tinjauan mingguan (#85, PR #138 dan #145).
+
+## [0.1.0] - 2026-12-16
 
 ### Added
 
@@ -31,8 +38,6 @@ Belum ada versi yang dirilis, jadi semua perubahan masih di bagian **Unreleased*
 - Lisensi MIT untuk kode, dengan nama, logo, dan karakter Coco dikecualikan (#87, PR #115).
 - Tes otomatis, lint ruff, dan laporan cakupan tes di CI (#15, #67, dan #68, PR #16, #97, dan #125).
 - Badge cakupan tes di README, dibuat oleh CI sendiri tanpa layanan luar (#126, PR #130).
-- Opsi jalan otomatis saat Windows menyala dari menu klik kanan, khusus `.exe` (#76, PR #133).
-- Studi kasus: masalah, data, dan keputusan di balik CtrlCoco, dengan contoh SQL yang dicocokkan tesnya dan gambar Ringkasan serta Tinjauan mingguan (#85, PR #138 dan #145).
 - Sprite sementara Coco untuk senang, waspada, dan tidur, dibuat skrip `tools/buat_sprite_sementara.py`; pixel art asli menyusul (#71 sampai #73, PR #140).
 - Sprite sementara Coco melompat saat merayakan, menggantikan lingkaran hijau (#146, PR #147).
 
@@ -60,3 +65,7 @@ Belum ada versi yang dirilis, jadi semua perubahan masih di bagian **Unreleased*
 ### Removed
 
 - `assets/coco.png`, karena lisensinya tidak jelas (#23, PR #36).
+
+[Unreleased]: https://github.com/samuel-geraldo/ctrl-coco/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/samuel-geraldo/ctrl-coco/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/samuel-geraldo/ctrl-coco/releases/tag/v0.1.0
