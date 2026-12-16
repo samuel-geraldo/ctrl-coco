@@ -110,7 +110,7 @@ def test_v020_hanya_berisi_jalan_otomatis_studi_kasus_dan_rilisnya():
     _, v020 = peta_per_versi()
     assert v020 == [
         ("x", "Opsi jalan otomatis saat Windows menyala"),
-        (" ", "Studi kasus portofolio"),
+        ("x", "Studi kasus portofolio"),
         (" ", "GitHub Release v0.2.0"),
     ]
 
