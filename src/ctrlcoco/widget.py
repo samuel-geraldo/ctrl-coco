@@ -20,6 +20,7 @@ from ctrlcoco.form_batalkan import FormBatalkanSelesai
 from ctrlcoco.form_log import FormLogHarian
 from ctrlcoco.form_selesai import FormSelesaikanTask
 from ctrlcoco.form_task import FormTambahTask
+from ctrlcoco.form_ubah_task import FormUbahTask
 from ctrlcoco.klik import adalah_klik
 from ctrlcoco.mood import MOODS, get_mood
 from ctrlcoco.perayaan import Perayaan, jenis_perayaan_log
@@ -292,6 +293,7 @@ class CocoWidget(QWidget):
         menu = QMenu(self)
         menu.addAction("Log hari ini…", self.buka_form_log)
         menu.addAction("Tambah task…", self.buka_form_tambah_task)
+        menu.addAction("Ubah task…", self.buka_form_ubah_task)
         menu.addAction("Selesaikan task…", self.buka_form_selesai)
         menu.addAction("Batalkan selesai…", self.buka_form_batalkan)
         menu.addAction("Ringkasan…", self.buka_ringkasan)
@@ -323,6 +325,9 @@ class CocoWidget(QWidget):
 
     def buka_form_tambah_task(self) -> FormTambahTask:
         return self._buka_form(FormTambahTask(self.conn, self))
+
+    def buka_form_ubah_task(self) -> FormUbahTask:
+        return self._buka_form(FormUbahTask(self.conn, self))
 
     def buka_form_selesai(self) -> FormSelesaikanTask:
         form = self._buka_form(FormSelesaikanTask(self.conn, self))

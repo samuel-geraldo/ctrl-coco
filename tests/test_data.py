@@ -263,8 +263,10 @@ PENULIS = {
     "add_task": lambda c: data.add_task(c, 1, "Tugas baru", now=NOW),
     "batalkan_selesai": lambda c: data.batalkan_selesai(c, 1),
     "complete_task": lambda c: data.complete_task(c, 1, now=NOW),
+    "hapus_task": lambda c: data.hapus_task(c, 1),
     "set_daily_log": lambda c: data.set_daily_log(c, "2026-03-10", True, True),
     "simpan_task_baru": lambda c: data.simpan_task_baru(c, "Area baru", "Tugas baru", "", now=NOW),
+    "ubah_task": lambda c: data.ubah_task(c, 1, "Area baru", "Tugas diubah", None),
 }
 
 

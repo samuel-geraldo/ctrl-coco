@@ -160,3 +160,11 @@ def test_lokasi_data_menjelaskan_cadangan_dan_cara_memulihkan():
 
 def test_struktur_proyek_memuat_cadangan_py():
     assert "cadangan.py" in README
+
+
+def test_fitur_menjelaskan_ubah_dan_hapus_task():
+    # #154: menu baru tercantum di daftar menu dan punya penjelasan sendiri.
+    fitur = isi_bagian("Fitur")
+    assert "**Ubah task…**" in fitur
+    assert "### Mengubah atau menghapus task" in README
+    assert "form_ubah_task.py" in README
