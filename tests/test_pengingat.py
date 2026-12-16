@@ -19,7 +19,7 @@ def test_batas_enam_puluh_menit():
 @pytest.mark.parametrize(
     "deadline, harapan",
     [
-        ("2026-03-10 10:00", "Laporan praktikum: deadline 60 menit lagi."),
+        ("2026-03-10 10:00", "Laporan praktikum: deadline 1 jam lagi."),  # sama dengan gelembung
         ("2026-03-10 09:45", "Laporan praktikum: deadline 45 menit lagi."),
         ("2026-03-10 09:01", "Laporan praktikum: deadline 1 menit lagi."),
     ],
