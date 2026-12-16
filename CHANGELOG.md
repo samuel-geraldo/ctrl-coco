@@ -22,7 +22,7 @@ Belum ada versi yang dirilis, jadi semua perubahan masih di bagian **Unreleased*
 - Membatalkan status selesai pada task (#55, PR #123).
 - Mengisi log untuk tanggal lampau, sampai 30 hari ke belakang (#56, PR #124).
 - Ekspor task dan log harian ke CSV (#43, PR #112).
-- Data contoh 60 hari (#79, PR #105).
+- Data contoh 60 hari, termasuk task yang selesai minggu ini untuk Tinjauan mingguan (#79 dan #148, PR #105 dan #149).
 - Build `CtrlCoco.exe` dengan PyInstaller sebagai artifact di GitHub Actions (#75, PR #114).
 - Skrip tangkapan layar untuk README (#88, PR #117).
 - Gambar widget (senang, waspada, tidur) dan jendela Ringkasan di README (#77, PR #143).
