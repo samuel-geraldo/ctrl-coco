@@ -41,6 +41,14 @@ Jendela **Ringkasan** melihat 12 minggu (84 hari) terakhir. Jendela **Tinjauan m
 | Kapan saja saya konsisten, dan berapa lama paling panjang? | Heatmap hari valid dan streak terpanjang |
 | Bagaimana minggu ini? | Task selesai, task terlambat, hari valid, streak |
 
+Kedua jendela, diisi data contoh fiktif dari `scripts/seed_demo.py`:
+
+![Jendela Ringkasan: heatmap hari valid 12 minggu, streak terpanjang, completion rate per area, on-time rate, median waktu penyelesaian, dan produktivitas per hari](gambar/ringkasan.png)
+
+![Jendela Tinjauan mingguan: rentang 7 hari, task selesai, task terlambat, hari valid, dan streak saat ini](gambar/tinjauan.png)
+
+Gambar dibuat oleh `scripts/tangkapan_layar.py` tanpa membuka widget sungguhan, jadi tidak memuat data pribadi dan bisa dibuat ulang kapan saja.
+
 ## Cara menghitungnya
 
 Contoh kueri di bawah sama persis dengan yang ada di `src/ctrlcoco/analytics.py`, dan dijaga tes. Tanda `?` diisi sebagai parameter, biasanya tanggal awal dan akhir rentang.

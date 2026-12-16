@@ -36,7 +36,7 @@ def demo_db(tmp_path):
     return path
 
 
-def test_menghasilkan_png_tidak_kosong_untuk_widget_dan_ringkasan(app, demo_db, tmp_path):
+def test_menghasilkan_png_tidak_kosong_untuk_widget_ringkasan_dan_tinjauan(app, demo_db, tmp_path):
     folder = tmp_path / "gambar"
     hasil = tangkapan_layar.render_semua(demo_db, folder, TODAY.date())
 
@@ -45,6 +45,7 @@ def test_menghasilkan_png_tidak_kosong_untuk_widget_dan_ringkasan(app, demo_db, 
         "widget_senang.png",
         "widget_tidur.png",
         "ringkasan.png",
+        "tinjauan.png",
     ]
     for path in hasil:
         assert path.parent == folder
@@ -97,3 +98,13 @@ def test_database_yang_tidak_ada_tidak_dibuat(monkeypatch, tmp_path, capsys):
     assert kode == 1
     assert "seed_demo" in capsys.readouterr().out
     assert not hilang.exists()
+
+
+def test_tinjauan_dirender_dari_demo_db_dengan_angka_sungguhan(app, demo_db, tmp_path):
+    # #85: gambar Tinjauan mingguan untuk studi kasus, dari data demo, bukan jendela kosong.
+    jendela = tangkapan_layar.buat_jendela_tinjauan(demo_db, TODAY.date())
+    try:
+        assert not jendela.kosong_label.isVisibleTo(jendela)
+        assert jendela.selesai_label.text().startswith("Task selesai:")
+    finally:
+        jendela.close()

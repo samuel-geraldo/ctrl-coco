@@ -237,7 +237,7 @@ python scripts/seed_demo.py
 python scripts/tangkapan_layar.py
 ```
 
-Skrip berjalan tanpa layar dan menulis empat PNG ke `docs/gambar/`: `widget_senang.png`, `widget_waspada.png`, `widget_tidur.png`, dan `ringkasan.png`. Ketiga kondisi Coco dibuat dari database sementara dengan waktu tetap. Jendela Ringkasan dibaca dari `demo.db`, dan isinya mengikuti tanggal hari ini, jadi hapus `demo.db` lalu jalankan `seed_demo.py` lagi bila gambarnya sudah lama. Skrip menolak database harian.
+Skrip berjalan tanpa layar dan menulis lima PNG ke `docs/gambar/`: `widget_senang.png`, `widget_waspada.png`, `widget_tidur.png`, `ringkasan.png`, dan `tinjauan.png` (dipakai di [studi kasus](docs/studi-kasus.md)). Ketiga kondisi Coco dibuat dari database sementara dengan waktu tetap. Jendela Ringkasan dan Tinjauan mingguan dibaca dari `demo.db`, dan isinya mengikuti tanggal hari ini, jadi hapus `demo.db` lalu jalankan `seed_demo.py` lagi bila gambarnya sudah lama. Skrip menolak database harian.
 
 ### Cek kode (lint)
 
@@ -385,7 +385,7 @@ Mengikuti milestone di GitHub. Perubahan yang sudah masuk tercatat di [CHANGELOG
 **v0.2.0** (tenggat 19 Desember 2026)
 
 - [x] Opsi jalan otomatis saat Windows menyala
-- [ ] Studi kasus portofolio
+- [x] Studi kasus portofolio
 - [ ] GitHub Release v0.2.0
 
 ## Lisensi
