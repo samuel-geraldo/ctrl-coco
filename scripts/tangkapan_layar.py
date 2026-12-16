@@ -8,15 +8,16 @@ Pakai (dari akar repo):
 Yang dihasilkan:
     widget_senang.png, widget_waspada.png, widget_tidur.png   Coco di tiga kondisi
     ringkasan.png                                             jendela Ringkasan
+    tinjauan.png                                              jendela Tinjauan mingguan
 
 Tiap kondisi Coco dirender dari database sementara kecil dengan waktu tetap, jadi
 kondisinya ditentukan get_mood yang sungguhan, bukan diatur langsung. Jendela Ringkasan
-dirender dari demo.db. Database harian tidak pernah dibaca: path itu ditolak.
+dan Tinjauan mingguan dirender dari demo.db. Database harian tidak pernah dibaca: path itu ditolak.
 """
 import argparse
 import os
 import sys
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
 from pathlib import Path
 
 # Qt menggambar di memori saja, tanpa jendela di layar. Harus diatur sebelum Qt dimuat.
@@ -27,10 +28,13 @@ from PySide6.QtWidgets import QApplication  # noqa: E402
 from ctrlcoco import data, db  # noqa: E402
 from ctrlcoco.mood import MOODS, get_mood  # noqa: E402
 from ctrlcoco.ringkasan import JendelaRingkasan  # noqa: E402
+from ctrlcoco.tinjauan import JendelaTinjauan  # noqa: E402
 from ctrlcoco.widget import CocoWidget  # noqa: E402
 
 # Waktu tetap untuk ketiga kondisi, supaya gambar yang sama bisa dibuat ulang kapan saja.
 WAKTU_TETAP = datetime(2026, 11, 14, 9, 0)
+# Jam tetap untuk Tinjauan mingguan: tengah hari, jadi task berdeadline hari ini belum terlambat.
+JAM_TINJAUAN = time(12, 0)
 FOLDER_GAMBAR = Path(__file__).resolve().parents[1] / "docs" / "gambar"
 
 
@@ -94,12 +98,32 @@ def render_ringkasan(db_path: Path, folder: Path, today: date) -> Path:
     return tujuan
 
 
+def buat_jendela_tinjauan(db_path: Path, today: date) -> JendelaTinjauan:
+    """Jendela Tinjauan mingguan dari demo.db; angkanya dibaca sekali saat jendela dibuat."""
+    conn = db.connect(db_path)
+    try:
+        jendela = JendelaTinjauan(conn, now=datetime.combine(today, JAM_TINJAUAN))
+    finally:
+        conn.close()
+    jendela.adjustSize()
+    return jendela
+
+
+def render_tinjauan(db_path: Path, folder: Path, today: date) -> Path:
+    jendela = buat_jendela_tinjauan(db_path, today)
+    tujuan = folder / "tinjauan.png"
+    simpan(jendela, tujuan)
+    jendela.deleteLater()
+    return tujuan
+
+
 def render_semua(db_path: Path, folder: Path, today: date) -> list[Path]:
     # QApplication dibuat lebih dulu; bila sudah ada (misalnya saat tes), pakai yang itu.
     app = QApplication.instance() or QApplication(sys.argv[:1])
     folder.mkdir(parents=True, exist_ok=True)
     hasil = [render_widget(kondisi, folder) for kondisi in MOODS]
     hasil.append(render_ringkasan(db_path, folder, today))
+    hasil.append(render_tinjauan(db_path, folder, today))
     app.processEvents()
     return hasil
 
