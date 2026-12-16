@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (
     QLabel,
     QMenu,
     QMessageBox,
+    QSizePolicy,
     QVBoxLayout,
     QWidget,
 )
@@ -43,6 +44,8 @@ INTERVAL_LOMPAT_MS = 200      # jarak antar frame lompat saat merayakan
 DURASI_PERAYAAN_MS = {"tonggak": 3000, "log": 1500, "task": 1500}
 REFRESH_INTERVAL_MS = 60_000  # jarak antar pembacaan ulang database
 LEBAR_GELEMBUNG = 200         # lebar maksimum gelembung; kalimat lebih panjang turun baris
+
+TINGGI_BEBAS = 16777215       # batas tinggi bawaan Qt (QWIDGETSIZE_MAX): tanpa batas
 
 BUBBLE_STYLE = (
     "QLabel { color: white; background-color: rgba(0, 0, 0, 170);"
@@ -84,6 +87,8 @@ class CocoWidget(QWidget):
         # Word wrap butuh batas lebar; tanpa itu label melebar mengikuti teks.
         self.bubble_label.setWordWrap(True)
         self.bubble_label.setMaximumWidth(LEBAR_GELEMBUNG)
+        # Ukurannya diatur sendiri lewat _tulis_gelembung, bukan ditebak layout.
+        self.bubble_label.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
 
         layout = QVBoxLayout(self)
         layout.addWidget(self.bubble_label, alignment=Qt.AlignHCenter)
@@ -150,11 +155,31 @@ class CocoWidget(QWidget):
     def _show_frame(self) -> None:
         self.image_label.setPixmap(self._frames_aktif()[self._frame_index])
 
+    def _tulis_gelembung(self, teks: str) -> None:
+        """Tampilkan `teks` di gelembung dan sesuaikan ukurannya supaya tidak terpotong.
+
+        Layout tidak menghitung ulang tinggi label ber-word-wrap untuk lebarnya, jadi
+        ukurannya dihitung di sini: selebar teks (paling lebar LEBAR_GELEMBUNG), dan
+        setinggi semua baris pada lebar itu.
+        """
+        label = self.bubble_label
+        label.ensurePolished()  # padding dari style sheet ikut dihitung
+        label.setText(teks)
+        # Lebar teks dalam satu baris (dengan padding); kalimat panjang dibatasi.
+        # Ukuran tetap sebelumnya dilepas dulu, supaya tidak ikut membatasi hitungan.
+        label.setMinimumSize(0, 0)
+        label.setMaximumSize(LEBAR_GELEMBUNG, TINGGI_BEBAS)
+        label.setWordWrap(False)
+        lebar = min(LEBAR_GELEMBUNG, label.sizeHint().width())
+        label.setWordWrap(True)
+        label.setFixedSize(lebar, label.heightForWidth(lebar))
+        self.adjustSize()
+
     def _atur_gelembung(self, teks: str) -> None:
         # Selama bereaksi atau merayakan, kalimat baru disimpan saja; tampil sesudahnya.
         self._teks_gelembung = teks
         if not (self.bereaksi or self.merayakan):
-            self.bubble_label.setText(teks)
+            self._tulis_gelembung(teks)
 
     # --- reaksi klik: Coco bergoyang cepat dan berkata sesuatu ---
 
@@ -163,7 +188,7 @@ class CocoWidget(QWidget):
         if self.merayakan:
             return  # klik tidak memotong perayaan
         self.bereaksi = True
-        self.bubble_label.setText(pesan_reaksi(self.mood))
+        self._tulis_gelembung(pesan_reaksi(self.mood))
         self.animation_timer.setInterval(INTERVAL_REAKSI_MS)
         self.reaksi_timer.start()  # bila sudah berjalan, hitungan mulai lagi dari awal
 
@@ -173,7 +198,7 @@ class CocoWidget(QWidget):
         self.animation_timer.setInterval(ANIMATION_INTERVAL_MS)
         self._frame_index = 0
         self._show_frame()
-        self.bubble_label.setText(self._teks_gelembung)
+        self._tulis_gelembung(self._teks_gelembung)
 
     # --- perayaan: Coco melompat dan berkata sesuatu (tonggak streak, log, task) ---
 
@@ -189,7 +214,7 @@ class CocoWidget(QWidget):
         self._frame_index = 0
         self.animation_timer.setInterval(INTERVAL_LOMPAT_MS)
         self._show_frame()
-        self.bubble_label.setText(teks)
+        self._tulis_gelembung(teks)
         self.perayaan_timer.start(durasi_ms)
 
     def selesai_perayaan(self) -> None:
@@ -198,7 +223,7 @@ class CocoWidget(QWidget):
         self.animation_timer.setInterval(ANIMATION_INTERVAL_MS)
         self._frame_index = 0
         self._show_frame()
-        self.bubble_label.setText(self._teks_gelembung)
+        self._tulis_gelembung(self._teks_gelembung)
 
     def _rayakan(self, perayaan: Perayaan, now: datetime) -> None:
         if perayaan.jenis == "tonggak":
