@@ -4,7 +4,11 @@ Logika di sini tanpa Qt. Registri dibaca dan ditulis lewat `RegistriRun`, dan se
 fungsi menerima objek pengganti (`registri`), jadi tes tidak menyentuh registri sungguhan.
 """
 import sys
-import winreg
+
+try:
+    import winreg
+except ImportError:  # bukan Windows: jalan otomatis tidak tersedia, sisanya tetap jalan
+    winreg = None
 
 NAMA_ENTRI = "CtrlCoco"
 # Kunci Run milik pengguna (HKCU): tidak butuh hak administrator, dan Windows menjalankan
@@ -24,8 +28,8 @@ def perintah_jalan() -> str | None:
 
 
 def tersedia() -> bool:
-    """Opsi hanya bisa dinyalakan dari .exe."""
-    return perintah_jalan() is not None
+    """Opsi hanya bisa dinyalakan dari .exe, dan hanya di Windows (ada winreg)."""
+    return winreg is not None and perintah_jalan() is not None
 
 
 class RegistriRun:
@@ -66,7 +70,10 @@ def aktif(registri=None) -> bool:
     perintah = perintah_jalan()
     if perintah is None:
         return False
-    registri = registri or RegistriRun()
+    if registri is None:
+        if winreg is None:  # tanpa registri Windows tidak ada entri yang bisa aktif
+            return False
+        registri = RegistriRun()
     tersimpan = registri.baca(NAMA_ENTRI)
     # Windows tidak membedakan huruf besar dan kecil pada path.
     return tersimpan is not None and tersimpan.casefold() == perintah.casefold()
@@ -76,9 +83,17 @@ def nyalakan(registri=None) -> None:
     perintah = perintah_jalan()
     if perintah is None:
         raise RuntimeError("Jalan otomatis hanya tersedia dari CtrlCoco.exe.")
-    (registri or RegistriRun()).tulis(NAMA_ENTRI, perintah)
+    if registri is None:
+        if winreg is None:
+            raise RuntimeError("Jalan otomatis hanya tersedia di Windows.")
+        registri = RegistriRun()
+    registri.tulis(NAMA_ENTRI, perintah)
 
 
 def matikan(registri=None) -> None:
     """Hapus entri. Tetap boleh dari sumber, supaya entri sisa dari .exe bisa dibersihkan."""
-    (registri or RegistriRun()).hapus(NAMA_ENTRI)
+    if registri is None:
+        if winreg is None:  # tidak ada registri, jadi tidak ada entri yang perlu dihapus
+            return
+        registri = RegistriRun()
+    registri.hapus(NAMA_ENTRI)

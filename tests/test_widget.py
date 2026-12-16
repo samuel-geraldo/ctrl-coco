@@ -1208,6 +1208,9 @@ def registri(monkeypatch):
 def sebagai_exe(monkeypatch):
     monkeypatch.setattr(sys, "frozen", True, raising=False)
     monkeypatch.setattr(sys, "executable", EXE_TES)
+    if autostart.winreg is None:
+        # Di luar Windows: tandai winreg ada. RegistriRun tetap diganti registri palsu.
+        monkeypatch.setattr(autostart, "winreg", object())
 
 
 def aksi_jalan_otomatis(w, monkeypatch):
