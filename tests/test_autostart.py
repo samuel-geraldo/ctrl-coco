@@ -27,9 +27,11 @@ class RegistriPalsu:
 
 @pytest.fixture
 def sebagai_exe(monkeypatch):
-    """Tiru program yang dibekukan PyInstaller."""
+    """Tiru program yang dibekukan PyInstaller di Windows (winreg tersedia)."""
     monkeypatch.setattr(sys, "frozen", True, raising=False)
     monkeypatch.setattr(sys, "executable", EXE)
+    if autostart.winreg is None:  # di luar Windows: winreg tiruan, registri tetap tak disentuh
+        monkeypatch.setattr(autostart, "winreg", WinregPalsu())
 
 
 @pytest.fixture
