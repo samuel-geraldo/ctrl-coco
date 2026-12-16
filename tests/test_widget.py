@@ -121,6 +121,62 @@ def test_gelembung_membungkus_kalimat_panjang(app, conn):
     assert w.bubble_label.maximumWidth() == widget_module.LEBAR_GELEMBUNG
 
 
+JUDUL_PANJANG = "Laporan praktikum jaringan komputer bab tiga"
+
+
+def gelembung_utuh(w):
+    """Tinggi label cukup untuk semua baris teks pada lebarnya sekarang."""
+    label = w.bubble_label
+    return label.height() >= label.heightForWidth(label.width())
+
+
+def tampilkan(w, app):
+    w.show()
+    app.processEvents()
+
+
+def test_kalimat_panjang_tampil_utuh_di_gelembung(app, conn):
+    # #141: tanpa hitung ulang, label lebih pendek dari teksnya dan baris terpotong.
+    area_id = data.add_area(conn, "Kuliah")
+    data.add_task(conn, area_id, JUDUL_PANJANG, deadline="2026-03-10 18:00", now=NOW)
+    w = CocoWidget(conn)
+    w.refresh(NOW)
+    tampilkan(w, app)
+    assert "Laporan praktikum" in w.bubble_label.text()
+    assert w.bubble_label.width() == widget_module.LEBAR_GELEMBUNG
+    assert gelembung_utuh(w)
+
+
+def test_kalimat_pendek_tidak_dilebarkan(app, conn):
+    w = CocoWidget(conn)
+    w.refresh(NOW)
+    w.mulai_perayaan("Hore!", 1000)
+    tampilkan(w, app)
+    assert w.bubble_label.width() < widget_module.LEBAR_GELEMBUNG
+    assert gelembung_utuh(w)
+
+
+def test_gelembung_menyesuaikan_saat_teks_berganti(app, conn):
+    w = CocoWidget(conn)
+    w.refresh(NOW)
+    tampilkan(w, app)
+    w.mulai_perayaan("Hore!", 1000)
+    app.processEvents()
+    # Dari kalimat pendek ke kalimat panjang: gelembung melebar lagi sampai batasnya.
+    teks_panjang = "Hore! " + JUDUL_PANJANG + " sudah selesai, hebat sekali hari ini."
+    w.mulai_perayaan(teks_panjang, 1000)
+    app.processEvents()
+    assert w.bubble_label.width() == widget_module.LEBAR_GELEMBUNG
+    assert gelembung_utuh(w)
+    w.selesai_perayaan()
+    w.mulai_reaksi()
+    app.processEvents()
+    assert gelembung_utuh(w)
+    w.selesai_reaksi()
+    app.processEvents()
+    assert gelembung_utuh(w)
+
+
 def test_gelembung_di_atas_coco(app, conn):
     w = CocoWidget(conn)
     layout = w.layout()
