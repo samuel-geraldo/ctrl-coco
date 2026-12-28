@@ -22,6 +22,10 @@ NOW = datetime(2026, 3, 10, 9, 30)
 JENIS_RGBA = 6  # kolom "color type" di header PNG: truecolor dengan alfa
 # Tiga kondisi Coco ditambah lompat untuk perayaan (#146).
 SEMUA = (*MOODS, "lompat")
+# Warna ciri Coco di palet docs/sprite.md.
+WARNA_TELINGA = "#8a5a20"
+WARNA_KEPALA = "#e3a448"
+WARNA_UJUNG_EKOR = "#f3dcaa"
 
 
 def berkas_frame(kondisi):
@@ -93,6 +97,50 @@ def test_setiap_frame_punya_latar_transparan_dan_tepi_tajam(app, kondisi):
 def test_frame_tidak_semuanya_sama(app, kondisi):
     gambar = [QImage(str(p)) for p in berkas_frame(kondisi)]
     assert any(g != gambar[0] for g in gambar[1:])
+
+
+# --- anjing yang sama di semua pose (#161) ---
+
+def piksel_warna(gambar, warna):
+    """Titik (x, y) yang berwarna tepat `warna`."""
+    return {
+        (x, y)
+        for x in range(gambar.width())
+        for y in range(gambar.height())
+        if gambar.pixelColor(x, y).alpha() and gambar.pixelColor(x, y).name() == warna
+    }
+
+
+def bentuk(titik):
+    """Titik digeser ke pojok kiri atas, jadi yang dibandingkan bentuknya, bukan letaknya."""
+    kiri = min(x for x, _ in titik)
+    atas = min(y for _, y in titik)
+    return {(x - kiri, y - atas) for x, y in titik}
+
+
+@pytest.mark.parametrize("kondisi", SEMUA)
+def test_telinga_sama_dengan_pose_tidur(app, kondisi):
+    acuan = bentuk(piksel_warna(QImage(str(berkas_frame("tidur")[0])), WARNA_TELINGA))
+    for path in berkas_frame(kondisi):
+        telinga = piksel_warna(QImage(str(path)), WARNA_TELINGA)
+        assert telinga and bentuk(telinga) == acuan, path.name
+
+
+@pytest.mark.parametrize("kondisi", SEMUA)
+def test_telinga_menggantung_di_bawah_puncak_kepala(app, kondisi):
+    for path in berkas_frame(kondisi):
+        gambar = QImage(str(path))
+        puncak_telinga = min(y for _, y in piksel_warna(gambar, WARNA_TELINGA))
+        puncak_kepala = min(y for _, y in piksel_warna(gambar, WARNA_KEPALA))
+        assert puncak_telinga > puncak_kepala, path.name
+
+
+@pytest.mark.parametrize("kondisi", SEMUA)
+def test_ujung_ekor_krem_di_semua_pose(app, kondisi):
+    for path in berkas_frame(kondisi):
+        krem = piksel_warna(QImage(str(path)), WARNA_UJUNG_EKOR)
+        # Dada juga krem, tetapi letaknya di tengah; ekor selalu di sisi kanan.
+        assert any(x >= 50 for x, _ in krem), path.name
 
 
 # --- dimuat widget ---
