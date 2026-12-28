@@ -62,6 +62,8 @@ def kaki(gambar, x, y):
 
 def ekor(gambar, pangkal, ujung):
     draw = ImageDraw.Draw(gambar)
+    x, y = pangkal
+    oval(draw, (x - 3, y - 3, x + 3, y + 3), BADAN)  # pangkal membulat
     draw.line((pangkal, ujung), fill=GARIS, width=7)
     draw.line((pangkal, ujung), fill=BADAN, width=5)
     x, y = ujung
@@ -88,7 +90,7 @@ def kepala(gambar, x, y):
         draw.rectangle((pipi, y + 19, pipi + 3, y + 20), fill=PIPI)
 
 
-def mata_batang(draw, x, y, atas, bawah):
+def mata_batang(draw, x, y, atas=9, bawah=16):
     for mata in (x + 10, x + 24):
         draw.rectangle((mata, y + atas, mata + 2, y + bawah), fill=GARIS)
         draw.point((mata, y + atas), fill=PUTIH)
@@ -110,10 +112,16 @@ def mulut_senyum(draw, x, y):
     draw.rectangle((x + 17, y + 24, x + 19, y + 25), fill=PIPI)
 
 
-def coco_duduk(ujung_ekor, turun=0):
+def liontin(gambar, x, y):
+    """Liontin emas dengan pojok kiri atas di (x, y)."""
+    bulat(gambar, (x, y, x + 8, y + 8), KUNING, KUNING, EMAS)
+
+
+def coco_duduk(ujung_ekor, turun=0, tangan=46):
     """Kanvas berisi Coco duduk tanpa mata dan mulut, serta letak kepalanya.
 
     `turun` = berapa piksel kepala merunduk (dipakai ancang-ancang lompat).
+    `tangan` = tinggi kaki depan; angka lebih kecil berarti terangkat.
     """
     gambar, draw = kanvas()
     ekor(gambar, (40, 54), ujung_ekor)
@@ -121,12 +129,14 @@ def coco_duduk(ujung_ekor, turun=0):
     draw.ellipse((26, 38, 38, 57), fill=DADA)
     kaki(gambar, 19, 55)
     kaki(gambar, 35, 55)
+    kaki(gambar, 14, tangan)
+    kaki(gambar, 40, tangan)
     # Kalung perak dengan liontin emas, tepat di bawah dagu.
     atas = 39 + turun
     draw.rectangle((22, atas, 42, atas + 3), fill=PUTIH, outline=GARIS)
     for x in range(25, 41, 4):
         draw.line((x, atas + 1, x, atas + 2), fill=ABU)
-    bulat(gambar, (28, atas + 2, 36, atas + 10), KUNING, KUNING, EMAS, tebal=1)
+    liontin(gambar, 28, atas + 2)
     x, y = 14, 9 + turun
     kepala(gambar, x, y)
     return gambar, draw, x, y
@@ -134,7 +144,7 @@ def coco_duduk(ujung_ekor, turun=0):
 
 def senang(ujung_ekor):
     gambar, draw, x, y = coco_duduk(ujung_ekor)
-    mata_batang(draw, x, y, 10, 16)
+    mata_batang(draw, x, y)
     mulut_senyum(draw, x, y)
     return gambar
 
@@ -154,7 +164,7 @@ def gelembung_seru(gambar):
 def waspada(kaget):
     """`kaget` = garis kejut di kiri-kanan badan; berkedip antarframe."""
     gambar, draw, x, y = coco_duduk((55, 46))
-    mata_batang(draw, x, y, 8, 16)
+    mata_batang(draw, x, y)
     # Alis terangkat dan mulut kecil membulat.
     draw.line((x + 8, y + 6, x + 11, y + 4), fill=GARIS)
     draw.line((x + 25, y + 4, x + 28, y + 6), fill=GARIS)
@@ -172,14 +182,14 @@ def tidur(napas_badan, napas_kepala, huruf_z):
     gambar, draw = kanvas()
     bulat(gambar, (22, 31 - napas_badan, 61, 61), TERANG, BADAN, BAYANG)
     # Ekor melingkar ke depan, dengan ujung krem.
-    oval(draw, (47, 52, 62, 61), BADAN)
-    oval(draw, (47, 53, 55, 61), DADA)
+    ekor(gambar, (59, 58), (51, 58))
     x, y = 7, 29 - napas_kepala
     kepala(gambar, x, y)
     mata_lengkung(draw, x, y, 13, 14)
     draw.line((x + 17, y + 23, x + 19, y + 23), fill=GARIS)
-    kaki(gambar, 12, 55)  # kaki depan menopang dagu
-    kaki(gambar, 28, 55)
+    liontin(gambar, 21, 54)  # menyembul di bawah dagu
+    kaki(gambar, 10, 55)  # kaki depan menopang dagu
+    kaki(gambar, 30, 55)
     for x, atas, lebar in huruf_z:
         titik = [(x, atas), (x + lebar, atas), (x, atas + lebar), (x + lebar, atas + lebar)]
         draw.line(titik, fill=ABU, width=2)
@@ -197,14 +207,12 @@ def lompat(naik, ujung_ekor, kilau):
 
     Nilai negatif berarti ancang-ancang: kepala merunduk, kaki tetap di lantai.
     """
-    sosok, draw, x, y = coco_duduk(ujung_ekor, turun=max(0, -naik))
+    sosok, draw, x, y = coco_duduk(ujung_ekor, turun=max(0, -naik), tangan=38 if naik > 0 else 46)
     mata_lengkung(draw, x, y, 14, 13)
     mulut_senyum(draw, x, y)
     gambar, draw = kanvas()
     if naik > 0:
-        # Kaki depan terangkat; bayangan di lantai mengecil saat Coco makin tinggi.
-        kaki(sosok, 13, 41)
-        kaki(sosok, 41, 41)
+        # Bayangan di lantai mengecil saat Coco makin tinggi.
         lebar = 12 - naik // 2
         draw.ellipse((32 - lebar, 60, 32 + lebar, 63), fill=BAYANG)
         # Geser ke atas: baris kosong di atas kepala dibuang.
