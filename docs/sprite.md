@@ -100,6 +100,8 @@ Warna diambil dari logo Coco (`assets/logo.svg`), yang juga pixel art. Pakai war
 | Kuning | `#fff3b0` | 1 |
 | Abu-abu | `#7b8794` | 14 |
 | Abu-abu | `#dfe6ee` | 17 |
+| Merah (tambahan) | `#e8876a` | 0, untuk pipi dan lidah |
+| Merah (tambahan) | `#c8403a` | 0, untuk tanda seru |
 
 Tips di Piskel: buka panel palet, buat palet baru, lalu masukkan kode hex di atas satu per satu.
 

@@ -15,17 +15,22 @@ FOLDER_SPRITE = Path(__file__).resolve().parents[1] / "assets" / "sprites"
 UKURAN = 64
 
 # Palet dari docs/sprite.md.
-GARIS = "#4a3220"
-HITAM = "#2a1a10"
+GARIS = "#2a1a10"
+TELINGA_GELAP = "#76491a"
 TELINGA = "#8a5a20"
+TELINGA_TERANG = "#a8702a"
 BAYANG = "#b97d2e"
 BADAN = "#d1923a"
 KEPALA = "#e3a448"
+TERANG = "#f4c26c"
 DADA = "#f3dcaa"
 MONCONG = "#faebc6"
+EMAS = "#ffb703"
 KUNING = "#ffd23f"
 ABU = "#7b8794"
 PUTIH = "#dfe6ee"
+PIPI = "#e8876a"
+MERAH = "#c8403a"
 
 
 def kanvas():
@@ -37,46 +42,72 @@ def oval(draw, kotak, warna):
     draw.ellipse(kotak, fill=warna, outline=GARIS)
 
 
-def kalung(draw, x0, x1, y):
-    draw.rectangle((x0, y, x1, y + 3), fill=PUTIH, outline=GARIS)
-    for x in range(x0 + 3, x1 - 1, 5):
-        draw.rectangle((x, y + 1, x + 1, y + 2), fill=ABU)
-    tengah = (x0 + x1) // 2
-    oval(draw, (tengah - 3, y + 3, tengah + 3, y + 9), KUNING)
+def bulat(gambar, kotak, terang, warna, gelap, tebal=2):
+    """Oval bergaris gelap yang tampak bulat: terang di kiri atas, gelap di kanan bawah."""
+    topeng = Image.new("1", gambar.size)
+    ImageDraw.Draw(topeng).ellipse(kotak, fill=1)
+    isi = Image.new("RGBA", gambar.size, gelap)
+    draw = ImageDraw.Draw(isi)
+    x0, y0, x1, y1 = kotak
+    draw.ellipse((x0 - tebal, y0 - tebal, x1 - tebal, y1 - tebal), fill=terang)
+    draw.ellipse((x0 + 1, y0 + tebal, x1 - tebal, y1 - tebal), fill=warna)
+    gambar.paste(isi, (0, 0), topeng)
+    ImageDraw.Draw(gambar).ellipse(kotak, outline=GARIS)
 
 
-def hidung(draw, x, y):
-    """Hidung dengan pojok kiri atas di (x, y)."""
-    draw.ellipse((x, y, x + 6, y + 4), fill=HITAM)
-    draw.point((x + 2, y + 1), fill=ABU)
+def kaki(gambar, x, y):
+    """Kaki mungil dengan pojok kiri atas di (x, y)."""
+    bulat(gambar, (x, y, x + 10, y + 7), TERANG, KEPALA, BADAN, tebal=1)
 
 
-def duduk(draw, ujung_ekor):
-    """Badan Coco duduk menghadap depan; ekor berpangkal di kanan bawah."""
-    pangkal = (42, 54)
-    draw.line((pangkal, ujung_ekor), fill=GARIS, width=7)
-    draw.line((pangkal, ujung_ekor), fill=BAYANG, width=5)
-    x, y = ujung_ekor
-    oval(draw, (x - 3, y - 3, x + 3, y + 3), DADA)
-    oval(draw, (18, 33, 46, 61), BADAN)
-    draw.ellipse((25, 37, 39, 55), fill=DADA)
-    oval(draw, (20, 54, 30, 62), KEPALA)
-    oval(draw, (34, 54, 44, 62), KEPALA)
-    for x in (23, 27, 37, 41):
-        draw.line((x, 59, x, 61), fill=GARIS)
+def ekor(gambar, pangkal, ujung):
+    draw = ImageDraw.Draw(gambar)
+    draw.line((pangkal, ujung), fill=GARIS, width=7)
+    draw.line((pangkal, ujung), fill=BADAN, width=5)
+    x, y = ujung
+    oval(draw, (x - 4, y - 4, x + 4, y + 4), DADA)
 
 
-def kepala(draw, x, y):
+def kepala(gambar, x, y):
     """Kepala Coco, sama persis di semua pose; (x, y) = pojok kiri atas tengkoraknya.
 
     Hanya mata dan mulut yang berbeda antarpose, digambar pemanggilnya sesudah ini.
     """
-    oval(draw, (x, y, x + 28, y + 26), KEPALA)
+    draw = ImageDraw.Draw(gambar)
+    bulat(gambar, (x, y, x + 36, y + 30), TERANG, KEPALA, BADAN)
     # Telinga menggantung di kedua sisi, menutupi tepi kepala.
-    oval(draw, (x - 2, y + 5, x + 7, y + 23), TELINGA)
-    oval(draw, (x + 21, y + 5, x + 30, y + 23), TELINGA)
-    oval(draw, (x + 5, y + 14, x + 23, y + 27), MONCONG)
-    hidung(draw, x + 11, y + 15)
+    for kiri in (x - 6, x + 32):
+        bulat(
+            gambar, (kiri, y + 5, kiri + 10, y + 26), TELINGA_TERANG, TELINGA, TELINGA_GELAP
+        )
+    # Moncong tanpa garis tepi, supaya wajahnya lembut.
+    draw.ellipse((x + 10, y + 16, x + 26, y + 28), fill=MONCONG)
+    draw.ellipse((x + 15, y + 16, x + 21, y + 19), fill=GARIS)
+    draw.point((x + 17, y + 17), fill=ABU)
+    for pipi in (x + 6, x + 27):
+        draw.rectangle((pipi, y + 19, pipi + 3, y + 20), fill=PIPI)
+
+
+def mata_batang(draw, x, y, atas, bawah):
+    for mata in (x + 10, x + 24):
+        draw.rectangle((mata, y + atas, mata + 2, y + bawah), fill=GARIS)
+        draw.point((mata, y + atas), fill=PUTIH)
+
+
+def mata_lengkung(draw, x, y, atas, bawah):
+    """Mata terpejam: ujung lengkungnya di `atas`, tengahnya di `bawah`."""
+    for mata in (x + 7, x + 24):
+        arah = 1 if bawah > atas else -1
+        draw.rectangle((mata, y + atas - 1, mata + 1, y + atas), fill=GARIS)
+        draw.rectangle((mata + 4, y + atas - 1, mata + 5, y + atas), fill=GARIS)
+        draw.rectangle((mata + 1, y + bawah + arah - 1, mata + 4, y + bawah + arah), fill=GARIS)
+
+
+def mulut_senyum(draw, x, y):
+    draw.rectangle((x + 14, y + 22, x + 22, y + 23), fill=GARIS)
+    draw.rectangle((x + 15, y + 24, x + 21, y + 25), fill=GARIS)
+    draw.rectangle((x + 16, y + 26, x + 20, y + 26), fill=GARIS)
+    draw.rectangle((x + 17, y + 24, x + 19, y + 25), fill=PIPI)
 
 
 def coco_duduk(ujung_ekor, turun=0):
@@ -85,59 +116,70 @@ def coco_duduk(ujung_ekor, turun=0):
     `turun` = berapa piksel kepala merunduk (dipakai ancang-ancang lompat).
     """
     gambar, draw = kanvas()
-    duduk(draw, ujung_ekor)
-    kalung(draw, 22, 42, 37 + turun)
-    x, y = 18, 11 + turun
-    kepala(draw, x, y)
+    ekor(gambar, (40, 54), ujung_ekor)
+    bulat(gambar, (20, 34, 44, 61), TERANG, BADAN, BAYANG)
+    draw.ellipse((26, 38, 38, 57), fill=DADA)
+    kaki(gambar, 19, 55)
+    kaki(gambar, 35, 55)
+    # Kalung perak dengan liontin emas, tepat di bawah dagu.
+    atas = 39 + turun
+    draw.rectangle((22, atas, 42, atas + 3), fill=PUTIH, outline=GARIS)
+    for x in range(25, 41, 4):
+        draw.line((x, atas + 1, x, atas + 2), fill=ABU)
+    bulat(gambar, (28, atas + 2, 36, atas + 10), KUNING, KUNING, EMAS, tebal=1)
+    x, y = 14, 9 + turun
+    kepala(gambar, x, y)
     return gambar, draw, x, y
 
 
-def senang(ujung_ekor, turun=0):
-    gambar, draw, x, y = coco_duduk(ujung_ekor, turun)
-    for mata in (x + 8, x + 17):
-        draw.ellipse((mata, y + 8, mata + 3, y + 12), fill=HITAM)
-        draw.point((mata + 1, y + 9), fill=PUTIH)
-    # Mulut terbuka tersenyum dengan lidah.
-    draw.line((x + 14, y + 19, x + 14, y + 21), fill=GARIS)
-    draw.polygon(
-        [(x + 9, y + 21), (x + 19, y + 21), (x + 17, y + 24), (x + 11, y + 24)], fill=HITAM
-    )
-    draw.rectangle((x + 12, y + 23, x + 16, y + 27), fill=BAYANG, outline=GARIS)
+def senang(ujung_ekor):
+    gambar, draw, x, y = coco_duduk(ujung_ekor)
+    mata_batang(draw, x, y, 10, 16)
+    mulut_senyum(draw, x, y)
     return gambar
 
 
-def waspada(tanda_seru):
-    gambar, draw, x, y = coco_duduk((56, 40))
-    # Mata membesar dan alis terangkat; bentuk kepala dan telinganya tetap.
-    for mata in (x + 8, x + 16):
-        draw.ellipse((mata, y + 7, mata + 4, y + 13), fill=HITAM)
-        draw.rectangle((mata + 1, y + 8, mata + 2, y + 9), fill=PUTIH)
-    draw.line((x + 8, y + 5, x + 11, y + 3), fill=GARIS)
-    draw.line((x + 17, y + 3, x + 20, y + 5), fill=GARIS)
-    # Mulut kecil membulat.
-    draw.line((x + 14, y + 19, x + 14, y + 20), fill=GARIS)
-    draw.ellipse((x + 12, y + 21, x + 16, y + 24), fill=HITAM)
-    if tanda_seru:
-        draw.rectangle((57, 4, 61, 16), fill=KUNING, outline=GARIS)
-        draw.rectangle((57, 19, 61, 23), fill=KUNING, outline=GARIS)
+def gelembung_seru(gambar):
+    """Gelembung kecil berisi tanda seru di kanan atas."""
+    draw = ImageDraw.Draw(gambar)
+    draw.ellipse((47, 0, 63, 12), fill=MONCONG, outline=GARIS)
+    # Ekor gelembung berhenti di atas telinga.
+    draw.polygon([(48, 9), (52, 11), (47, 13)], fill=MONCONG)
+    draw.line((48, 9, 47, 13), fill=GARIS)
+    draw.line((47, 13, 52, 12), fill=GARIS)
+    draw.rectangle((54, 2, 56, 7), fill=MERAH)
+    draw.rectangle((54, 9, 56, 10), fill=MERAH)
+
+
+def waspada(kaget):
+    """`kaget` = garis kejut di kiri-kanan badan; berkedip antarframe."""
+    gambar, draw, x, y = coco_duduk((55, 46))
+    mata_batang(draw, x, y, 8, 16)
+    # Alis terangkat dan mulut kecil membulat.
+    draw.line((x + 8, y + 6, x + 11, y + 4), fill=GARIS)
+    draw.line((x + 25, y + 4, x + 28, y + 6), fill=GARIS)
+    draw.rectangle((x + 16, y + 22, x + 20, y + 25), fill=GARIS)
+    draw.rectangle((x + 17, y + 23, x + 19, y + 24), fill=PIPI)
+    gelembung_seru(gambar)
+    if kaget:
+        for x, y in ((9, 40), (7, 39), (5, 38), (9, 46), (7, 47), (5, 48)):
+            draw.rectangle((x, y, x + 1, y + 1), fill=MERAH)
     return gambar
 
 
 def tidur(napas_badan, napas_kepala, huruf_z):
     """Coco berbaring. `napas_*` = berapa piksel badan dan kepala terangkat."""
     gambar, draw = kanvas()
-    oval(draw, (48, 51, 62, 60), BAYANG)  # ekor melingkar
-    oval(draw, (57, 53, 63, 59), DADA)  # ujung ekor krem, sama seperti saat duduk
-    oval(draw, (20, 36 - napas_badan, 59, 61), BADAN)
-    oval(draw, (38, 45 - napas_badan, 56, 61), BAYANG)  # paha belakang
-    y = -napas_kepala
-    kepala(draw, 6, 31 + y)
-    # Mata tertutup: garis lengkung.
-    for x in (14, 22):
-        draw.point([(x, 41 + y), (x + 4, 41 + y)], fill=HITAM)
-        draw.line((x + 1, 42 + y, x + 3, 42 + y), fill=HITAM)
-    oval(draw, (8, 55, 20, 62), KEPALA)  # kaki depan menopang dagu
-    oval(draw, (22, 55, 34, 62), KEPALA)
+    bulat(gambar, (22, 31 - napas_badan, 61, 61), TERANG, BADAN, BAYANG)
+    # Ekor melingkar ke depan, dengan ujung krem.
+    oval(draw, (47, 52, 62, 61), BADAN)
+    oval(draw, (47, 53, 55, 61), DADA)
+    x, y = 7, 29 - napas_kepala
+    kepala(gambar, x, y)
+    mata_lengkung(draw, x, y, 13, 14)
+    draw.line((x + 17, y + 23, x + 19, y + 23), fill=GARIS)
+    kaki(gambar, 12, 55)  # kaki depan menopang dagu
+    kaki(gambar, 28, 55)
     for x, atas, lebar in huruf_z:
         titik = [(x, atas), (x + lebar, atas), (x, atas + lebar), (x + lebar, atas + lebar)]
         draw.line(titik, fill=ABU, width=2)
@@ -151,14 +193,18 @@ def bintang(draw, x, y):
 
 
 def lompat(naik, ujung_ekor, kilau):
-    """Coco senang yang melompat. `naik` = berapa piksel badan terangkat dari lantai.
+    """Coco tertawa sambil melompat. `naik` = berapa piksel badan terangkat dari lantai.
 
     Nilai negatif berarti ancang-ancang: kepala merunduk, kaki tetap di lantai.
     """
-    sosok = senang(ujung_ekor, turun=max(0, -naik))
+    sosok, draw, x, y = coco_duduk(ujung_ekor, turun=max(0, -naik))
+    mata_lengkung(draw, x, y, 14, 13)
+    mulut_senyum(draw, x, y)
     gambar, draw = kanvas()
     if naik > 0:
-        # Bayangan di lantai mengecil saat Coco makin tinggi; sosok menutupi bagian atasnya.
+        # Kaki depan terangkat; bayangan di lantai mengecil saat Coco makin tinggi.
+        kaki(sosok, 13, 41)
+        kaki(sosok, 41, 41)
         lebar = 12 - naik // 2
         draw.ellipse((32 - lebar, 60, 32 + lebar, 63), fill=BAYANG)
         # Geser ke atas: baris kosong di atas kepala dibuang.
@@ -172,12 +218,12 @@ def lompat(naik, ujung_ekor, kilau):
 
 def semua_frame():
     """Frame tiap kondisi, urut menurut nomor berkasnya."""
-    z_kecil = (40, 24, 4)
-    z_besar = (49, 11, 7)
+    z_kecil = (43, 20, 4)
+    z_besar = (52, 7, 7)
     return {
         # Ekor naik, tengah, turun, tengah.
-        "senang": [senang(ujung) for ujung in ((54, 36), (58, 44), (59, 53), (58, 44))],
-        # Tanda seru berkedip.
+        "senang": [senang(ujung) for ujung in ((54, 42), (57, 48), (58, 55), (57, 48))],
+        # Garis kejut berkedip.
         "waspada": [waspada(True), waspada(False)],
         # Empat frame x 500 ms = satu tarikan dan embusan napas tiap 2 detik.
         "tidur": [
@@ -188,9 +234,9 @@ def semua_frame():
         ],
         # Ancang-ancang, melayang dengan kilau, mendarat. 3 frame x 200 ms = satu lompatan.
         "lompat": [
-            lompat(-4, (56, 46), []),
-            lompat(8, (57, 30), [(7, 10), (57, 8)]),
-            lompat(3, (58, 40), [(5, 20)]),
+            lompat(-4, (56, 50), []),
+            lompat(8, (57, 42), [(5, 5), (58, 4)]),
+            lompat(3, (57, 47), [(4, 8)]),
         ],
     }
 

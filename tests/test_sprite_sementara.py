@@ -141,7 +141,7 @@ def test_ujung_ekor_krem_di_semua_pose(app, kondisi):
     for path in berkas_frame(kondisi):
         krem = piksel_warna(QImage(str(path)), WARNA_UJUNG_EKOR)
         # Dada juga krem, tetapi letaknya di tengah; ekor selalu di sisi kanan.
-        assert any(x >= 50 for x, _ in krem), path.name
+        assert any(x >= 48 for x, _ in krem), path.name
 
 
 @pytest.mark.parametrize("kondisi", SEMUA)
