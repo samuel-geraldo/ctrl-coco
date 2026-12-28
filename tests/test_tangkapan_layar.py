@@ -8,6 +8,9 @@ from PySide6.QtGui import QImage
 
 from ctrlcoco import db
 from ctrlcoco.mood import MOODS, get_mood
+from ctrlcoco.pesan import pesan_perayaan
+from ctrlcoco.sprites import load_frames
+from ctrlcoco.streak import get_streak
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 
@@ -44,6 +47,7 @@ def test_menghasilkan_png_tidak_kosong_untuk_widget_ringkasan_dan_tinjauan(app, 
         "widget_waspada.png",
         "widget_senang.png",
         "widget_tidur.png",
+        "widget_lompat.png",
         "ringkasan.png",
         "tinjauan.png",
     ]
@@ -108,3 +112,18 @@ def test_tinjauan_dirender_dari_demo_db_dengan_angka_sungguhan(app, demo_db, tmp
         assert jendela.selesai_label.text().startswith("Task selesai:")
     finally:
         jendela.close()
+
+
+def test_widget_lompat_dipotret_di_puncak_lompatan_saat_tonggak_streak(app):
+    # #163: ekspresi keempat; datanya sungguhan 7 hari valid, bukan kalimat yang ditempel.
+    conn = tangkapan_layar.buat_db_tonggak(7, TODAY)
+    try:
+        assert get_streak(conn, TODAY.date()) == 7
+        widget = tangkapan_layar.buat_widget_lompat(conn, TODAY)
+        assert widget.merayakan
+        assert widget.bubble_label.text() == pesan_perayaan(7)
+        puncak = load_frames("lompat")[1].toImage()
+        assert widget.image_label.pixmap().toImage() == puncak
+        widget.close()
+    finally:
+        conn.close()
