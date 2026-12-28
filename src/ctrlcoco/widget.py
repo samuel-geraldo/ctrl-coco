@@ -166,8 +166,27 @@ class CocoWidget(QWidget):
             return None
         tray = QSystemTrayIcon(QIcon(str(folder_aset() / "logo.png")), self)
         tray.setToolTip("CtrlCoco")
+        # Coco bisa tertutup jendela lain: ikon tray adalah jalan pasti untuk memanggilnya
+        # dan untuk keluar (#159). Menu disimpan di self supaya tidak dihapus Python.
+        self._menu_tray = QMenu(self)
+        self._menu_tray.addAction("Tampilkan Coco", self.tampilkan_coco)
+        self._menu_tray.addSeparator()
+        self._menu_tray.addAction("Keluar", QApplication.quit)
+        tray.setContextMenu(self._menu_tray)
+        tray.activated.connect(self._tray_diklik)
         tray.show()
         return tray
+
+    def _tray_diklik(self, alasan: QSystemTrayIcon.ActivationReason) -> None:
+        # Klik kiri (Trigger) memanggil Coco; klik kanan (Context) sudah membuka menu.
+        if alasan == QSystemTrayIcon.ActivationReason.Trigger:
+            self.tampilkan_coco()
+
+    def tampilkan_coco(self) -> None:
+        """Munculkan Coco di depan jendela lain."""
+        self.show()
+        self.raise_()
+        self.activateWindow()
 
     def beri_notifikasi(self, teks: str) -> None:
         """Notifikasi Windows di pojok kanan bawah, tetap terlihat walau Coco tertutup."""

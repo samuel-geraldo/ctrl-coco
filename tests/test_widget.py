@@ -1373,3 +1373,39 @@ def test_tray_tersedia_menampilkan_pesan(app, conn, monkeypatch):
     monkeypatch.setattr(w.tray, "showMessage", lambda *args: pesan.append(args[:2]))
     w.beri_notifikasi("Laporan: deadline 45 menit lagi.")
     assert pesan == [("CtrlCoco", "Laporan: deadline 45 menit lagi.")]
+
+
+# --- Menu ikon tray (#159) ---
+
+@pytest.fixture
+def dengan_tray(monkeypatch):
+    monkeypatch.setattr(widget_module.QSystemTrayIcon, "isSystemTrayAvailable",
+                        staticmethod(lambda: True))
+
+
+def test_menu_tray_berisi_tampilkan_dan_keluar(app, conn, dengan_tray):
+    w = CocoWidget(conn)
+    aksi = [a.text() for a in w.tray.contextMenu().actions() if not a.isSeparator()]
+    assert aksi == ["Tampilkan Coco", "Keluar"]
+
+
+def test_tampilkan_coco_dari_tray_memunculkan_widget(app, conn, dengan_tray):
+    w = CocoWidget(conn)
+    w.hide()
+    aksi = [a for a in w.tray.contextMenu().actions() if a.text() == "Tampilkan Coco"]
+    aksi[0].trigger()
+    assert w.isVisible()
+
+
+def test_klik_ikon_tray_memunculkan_coco(app, conn, dengan_tray):
+    w = CocoWidget(conn)
+    w.hide()
+    w.tray.activated.emit(widget_module.QSystemTrayIcon.ActivationReason.Trigger)
+    assert w.isVisible()
+
+
+def test_klik_kanan_ikon_tray_tidak_memunculkan_coco(app, conn, dengan_tray):
+    w = CocoWidget(conn)
+    w.hide()
+    w.tray.activated.emit(widget_module.QSystemTrayIcon.ActivationReason.Context)
+    assert not w.isVisible()
