@@ -26,6 +26,7 @@ SEMUA = (*MOODS, "lompat")
 WARNA_TELINGA = "#8a5a20"
 WARNA_KEPALA = "#e3a448"
 WARNA_UJUNG_EKOR = "#f3dcaa"
+WARNA_PIPI = "#e8876a"
 
 
 def berkas_frame(kondisi):
@@ -141,6 +142,32 @@ def test_ujung_ekor_krem_di_semua_pose(app, kondisi):
         krem = piksel_warna(QImage(str(path)), WARNA_UJUNG_EKOR)
         # Dada juga krem, tetapi letaknya di tengah; ekor selalu di sisi kanan.
         assert any(x >= 50 for x, _ in krem), path.name
+
+
+@pytest.mark.parametrize("kondisi", SEMUA)
+def test_pipi_merona_di_kedua_sisi(app, kondisi):
+    for path in berkas_frame(kondisi):
+        gambar = QImage(str(path))
+        kepala = [x for x, _ in piksel_warna(gambar, WARNA_KEPALA)]
+        pipi = {x for x, _ in piksel_warna(gambar, WARNA_PIPI)}
+        assert pipi, path.name
+        assert min(kepala) < min(pipi) < max(pipi) < max(kepala), path.name
+        assert max(pipi) - min(pipi) > 15, path.name  # dua pipi, bukan satu
+
+
+@pytest.mark.parametrize("kondisi", SEMUA)
+def test_semua_warna_ada_di_palet_panduan(app, kondisi):
+    panduan = (REPO / "docs" / "sprite.md").read_text(encoding="utf-8")
+    palet = set(re.findall(r"^\|[^|]+\| `(#[0-9a-f]{6})` \|", panduan, re.MULTILINE))
+    for path in berkas_frame(kondisi):
+        gambar = QImage(str(path))
+        warna = {
+            gambar.pixelColor(x, y).name()
+            for x in range(64)
+            for y in range(64)
+            if gambar.pixelColor(x, y).alpha()
+        }
+        assert warna <= palet, path.name
 
 
 # --- dimuat widget ---
