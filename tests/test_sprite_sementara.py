@@ -22,6 +22,15 @@ NOW = datetime(2026, 3, 10, 9, 30)
 JENIS_RGBA = 6  # kolom "color type" di header PNG: truecolor dengan alfa
 # Tiga kondisi Coco ditambah lompat untuk perayaan (#146).
 SEMUA = (*MOODS, "lompat")
+# Warna ciri Coco di palet docs/sprite.md.
+WARNA_TELINGA = "#8a5a20"
+WARNA_KEPALA = "#e3a448"
+WARNA_UJUNG_EKOR = "#f3dcaa"
+# Tingkat warna dari gelap ke terang.
+GRADASI_BULU = ("#b97d2e", "#c58834", "#d1923a", "#da9b41", "#e3a448", "#ebb35a", "#f4c26c")
+GRADASI_TELINGA = ("#76491a", "#8a5a20", "#996525", "#a8702a")
+WARNA_LIONTIN = "#ffb703"
+WARNA_PIPI = "#e8876a"
 
 
 def berkas_frame(kondisi):
@@ -93,6 +102,133 @@ def test_setiap_frame_punya_latar_transparan_dan_tepi_tajam(app, kondisi):
 def test_frame_tidak_semuanya_sama(app, kondisi):
     gambar = [QImage(str(p)) for p in berkas_frame(kondisi)]
     assert any(g != gambar[0] for g in gambar[1:])
+
+
+# --- anjing yang sama di semua pose (#161) ---
+
+def piksel_warna(gambar, warna):
+    """Titik (x, y) yang berwarna tepat `warna`."""
+    return {
+        (x, y)
+        for x in range(gambar.width())
+        for y in range(gambar.height())
+        if gambar.pixelColor(x, y).alpha() and gambar.pixelColor(x, y).name() == warna
+    }
+
+
+def bentuk(titik):
+    """Titik digeser ke pojok kiri atas, jadi yang dibandingkan bentuknya, bukan letaknya."""
+    kiri = min(x for x, _ in titik)
+    atas = min(y for _, y in titik)
+    return {(x - kiri, y - atas) for x, y in titik}
+
+
+@pytest.mark.parametrize("kondisi", SEMUA)
+def test_telinga_sama_dengan_pose_tidur(app, kondisi):
+    acuan = bentuk(piksel_warna(QImage(str(berkas_frame("tidur")[0])), WARNA_TELINGA))
+    for path in berkas_frame(kondisi):
+        telinga = piksel_warna(QImage(str(path)), WARNA_TELINGA)
+        assert telinga and bentuk(telinga) == acuan, path.name
+
+
+@pytest.mark.parametrize("kondisi", SEMUA)
+def test_telinga_menggantung_di_bawah_puncak_kepala(app, kondisi):
+    for path in berkas_frame(kondisi):
+        gambar = QImage(str(path))
+        puncak_telinga = min(y for _, y in piksel_warna(gambar, WARNA_TELINGA))
+        puncak_kepala = min(y for _, y in piksel_warna(gambar, WARNA_KEPALA))
+        assert puncak_telinga > puncak_kepala, path.name
+
+
+@pytest.mark.parametrize("kondisi", SEMUA)
+def test_ujung_ekor_krem_di_semua_pose(app, kondisi):
+    for path in berkas_frame(kondisi):
+        krem = piksel_warna(QImage(str(path)), WARNA_UJUNG_EKOR)
+        # Dada juga krem, tetapi letaknya di tengah; ekor selalu di sisi kanan.
+        assert any(x >= 48 for x, _ in krem), path.name
+
+
+@pytest.mark.parametrize("kondisi", SEMUA)
+def test_pipi_merona_di_kedua_sisi(app, kondisi):
+    for path in berkas_frame(kondisi):
+        gambar = QImage(str(path))
+        kepala = [x for x, _ in piksel_warna(gambar, WARNA_KEPALA)]
+        pipi = {x for x, _ in piksel_warna(gambar, WARNA_PIPI)}
+        assert pipi, path.name
+        assert min(kepala) < min(pipi) < max(pipi) < max(kepala), path.name
+        assert max(pipi) - min(pipi) > 15, path.name  # dua pipi, bukan satu
+
+
+@pytest.mark.parametrize("kondisi", SEMUA)
+def test_semua_warna_ada_di_palet_panduan(app, kondisi):
+    panduan = (REPO / "docs" / "sprite.md").read_text(encoding="utf-8")
+    palet = set(re.findall(r"^\|[^|]+\| `(#[0-9a-f]{6})` \|", panduan, re.MULTILINE))
+    for path in berkas_frame(kondisi):
+        gambar = QImage(str(path))
+        warna = {
+            gambar.pixelColor(x, y).name()
+            for x in range(64)
+            for y in range(64)
+            if gambar.pixelColor(x, y).alpha()
+        }
+        assert warna <= palet, path.name
+
+
+def kepala_tanpa_ekspresi(gambar):
+    """{(x, y): warna} kepala dan telinga, dihitung dari warna dasar telinga kiri.
+
+    Daerah mata, alis, dan mulut dilewati karena memang berubah menurut suasana hati. Bagian
+    di bawah telinga juga dilewati karena bisa tertutup kaki atau kalung.
+    """
+    telinga = piksel_warna(gambar, WARNA_TELINGA)
+    kiri = min(x for x, _ in telinga)
+    atas = min(y for _, y in telinga)
+    hasil = {}
+    for x in range(-2, 47):
+        for y in range(-13, 13):
+            mata = 11 <= x <= 34 and -8 <= y <= 5
+            mulut = 17 <= x <= 27 and y >= 10
+            warna = gambar.pixelColor(kiri + x, atas + y)
+            if not mata and not mulut and warna.alpha():
+                hasil[(x, y)] = warna.name()
+    return hasil
+
+
+@pytest.mark.parametrize("kondisi", SEMUA)
+def test_kepala_sama_persis_di_semua_frame(app, kondisi):
+    acuan = kepala_tanpa_ekspresi(QImage(str(berkas_frame("senang")[0])))
+    for path in berkas_frame(kondisi):
+        kepala = kepala_tanpa_ekspresi(QImage(str(path)))
+        # Di luar kepala boleh ada badan, gelembung, atau kilau.
+        beda = {titik for titik, warna in acuan.items() if kepala.get(titik) != warna}
+        assert not beda, path.name
+
+
+@pytest.mark.parametrize("kondisi", SEMUA)
+def test_liontin_kalung_terlihat_di_semua_frame(app, kondisi):
+    for path in berkas_frame(kondisi):
+        # Oranye hanya dipakai bayangan liontin; kilau lompat memakai kuning.
+        assert piksel_warna(QImage(str(path)), WARNA_LIONTIN), path.name
+
+
+@pytest.mark.parametrize("kondisi", SEMUA)
+def test_kaki_di_garis_lantai_yang_sama(app, kondisi):
+    for path in berkas_frame(kondisi):
+        gambar = QImage(str(path))
+        dasar = max(
+            y for x in range(64) for y in range(64) if gambar.pixelColor(x, y).alpha()
+        )
+        assert dasar == (63 if path.name in ("lompat_2.png", "lompat_3.png") else 62), path.name
+
+
+@pytest.mark.parametrize("kondisi", SEMUA)
+def test_bulu_bergradasi_halus(app, kondisi):
+    for path in berkas_frame(kondisi):
+        gambar = QImage(str(path))
+        # Minimal 20 piksel per warna, supaya setiap tingkat benar-benar terlihat.
+        for tingkat in (GRADASI_BULU, GRADASI_TELINGA):
+            for warna in tingkat:
+                assert len(piksel_warna(gambar, warna)) >= 20, (path.name, warna)
 
 
 # --- dimuat widget ---
