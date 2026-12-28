@@ -175,7 +175,7 @@ def test_semua_warna_ada_di_palet_panduan(app, kondisi):
 
 
 def kepala_tanpa_ekspresi(gambar):
-    """{(x, y): warna} kepala dan telinga, dihitung dari pojok telinga kiri.
+    """{(x, y): warna} kepala dan telinga, dihitung dari warna dasar telinga kiri.
 
     Daerah mata, alis, dan mulut dilewati karena memang berubah menurut suasana hati. Bagian
     di bawah telinga juga dilewati karena bisa tertutup kaki atau kalung.
@@ -184,10 +184,10 @@ def kepala_tanpa_ekspresi(gambar):
     kiri = min(x for x, _ in telinga)
     atas = min(y for _, y in telinga)
     hasil = {}
-    for x in range(-1, 48):
-        for y in range(-8, 18):
-            mata = 12 <= x <= 35 and -3 <= y <= 10
-            mulut = 18 <= x <= 28 and y >= 15
+    for x in range(-2, 47):
+        for y in range(-13, 13):
+            mata = 11 <= x <= 34 and -8 <= y <= 5
+            mulut = 17 <= x <= 27 and y >= 10
             warna = gambar.pixelColor(kiri + x, atas + y)
             if not mata and not mulut and warna.alpha():
                 hasil[(x, y)] = warna.name()

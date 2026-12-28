@@ -9,28 +9,32 @@ Dari akar repo:
 """
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageColor, ImageDraw
 
 FOLDER_SPRITE = Path(__file__).resolve().parents[1] / "assets" / "sprites"
 UKURAN = 64
 
 # Palet dari docs/sprite.md.
 GARIS = "#2a1a10"
-TELINGA_GELAP = "#76491a"
-TELINGA = "#8a5a20"
-TELINGA_TERANG = "#a8702a"
 BAYANG = "#b97d2e"
 BADAN = "#d1923a"
-KEPALA = "#e3a448"
-TERANG = "#f4c26c"
-DADA = "#f3dcaa"
 MONCONG = "#faebc6"
-EMAS = "#ffb703"
 KUNING = "#ffd23f"
 ABU = "#7b8794"
 PUTIH = "#dfe6ee"
 PIPI = "#e8876a"
+PIPI_LEMBUT = "#e6965a"
 MERAH = "#c8403a"
+
+# Tingkat warna untuk gradasi, dari gelap ke terang.
+BULU = ("#a8702a", "#b97d2e", "#c58834", "#d1923a", "#da9b41", "#e3a448", "#ebb35a", "#f4c26c")
+BULU_BADAN = BULU[:-1]
+BULU_TELINGA = ("#633c18", "#76491a", "#8a5a20", "#996525", "#a8702a", "#b97d2e")
+KREM = ("#e3c88e", "#ebd29c", "#f3dcaa", "#f7e4b8", "#faebc6")
+EMAS = ("#e09a10", "#ffb703", "#ffd23f", "#fff3b0")
+
+# Pola Bayer 4x4: titik selang-seling yang menghaluskan peralihan antartingkat warna.
+BAYER = ((0, 8, 2, 10), (12, 4, 14, 6), (3, 11, 1, 9), (15, 7, 13, 5))
 
 
 def kanvas():
@@ -42,22 +46,56 @@ def oval(draw, kotak, warna):
     draw.ellipse(kotak, fill=warna, outline=GARIS)
 
 
-def bulat(gambar, kotak, terang, warna, gelap, tebal=2):
-    """Oval bergaris gelap yang tampak bulat: terang di kiri atas, gelap di kanan bawah."""
+def bulat(gambar, kotak, warna, garis=True, titik=0.7):
+    """Oval bergradasi seperti bola, dengan cahaya dari kiri atas.
+
+    `warna` = tingkat warna dari gelap ke terang; `titik` = kuatnya pola titik di peralihan.
+    Pola dihitung dari pojok oval, jadi teksturnya ikut bergerak bersama bagian tubuhnya.
+    """
     topeng = Image.new("1", gambar.size)
     ImageDraw.Draw(topeng).ellipse(kotak, fill=1)
-    isi = Image.new("RGBA", gambar.size, gelap)
-    draw = ImageDraw.Draw(isi)
     x0, y0, x1, y1 = kotak
-    draw.ellipse((x0 - tebal, y0 - tebal, x1 - tebal, y1 - tebal), fill=terang)
-    draw.ellipse((x0 + 1, y0 + tebal, x1 - tebal, y1 - tebal), fill=warna)
-    gambar.paste(isi, (0, 0), topeng)
-    ImageDraw.Draw(gambar).ellipse(kotak, outline=GARIS)
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            if not topeng.getpixel((x, y)):
+                continue
+            nx = (2 * x - x0 - x1) / (x1 - x0)
+            ny = (2 * y - y0 - y1) / (y1 - y0)
+            nz = max(0, 1 - nx * nx - ny * ny) ** 0.5
+            terang = (0.45 - 0.4 * nx - 0.6 * ny + 0.55 * nz) / 1.35
+            geser = (BAYER[(y - y0) % 4][(x - x0) % 4] / 15 - 0.5) * titik
+            tingkat = round(terang * (len(warna) - 1) + geser)
+            tingkat = min(max(tingkat, 0), len(warna) - 1)
+            gambar.putpixel((x, y), ImageColor.getrgb(warna[tingkat]) + (255,))
+    if garis:
+        ImageDraw.Draw(gambar).ellipse(kotak, outline=GARIS)
+
+
+def ubah_tingkat(gambar, titik, geser):
+    """Buat piksel `titik` lebih gelap (geser negatif) atau lebih terang; warna lain dibiarkan."""
+    for x, y in titik:
+        r, g, b, _ = gambar.getpixel((x, y))
+        for warna in (BULU, KREM):
+            kode = f"#{r:02x}{g:02x}{b:02x}"
+            if kode in warna:
+                tingkat = min(max(warna.index(kode) + geser, 0), len(warna) - 1)
+                gambar.putpixel((x, y), ImageColor.getrgb(warna[tingkat]) + (255,))
+                break
+
+
+def helai(gambar, x, y, daftar, geser):
+    """Helai bulu pendek: garis miring 3 piksel mulai dari tiap titik di `daftar`."""
+    for dx, dy in daftar:
+        arah = 1 if dx % 2 else 0
+        titik = [(x + dx, y + dy), (x + dx, y + dy + 1), (x + dx + arah, y + dy + 2)]
+        ubah_tingkat(gambar, titik, geser)
 
 
 def kaki(gambar, x, y):
     """Kaki mungil dengan pojok kiri atas di (x, y)."""
-    bulat(gambar, (x, y, x + 10, y + 7), TERANG, KEPALA, BADAN, tebal=1)
+    bulat(gambar, (x, y, x + 10, y + 7), BULU[2:], titik=0.4)
+    # Sela jari.
+    ubah_tingkat(gambar, [(x + 4, y + 5), (x + 4, y + 6), (x + 7, y + 5), (x + 7, y + 6)], -2)
 
 
 def ekor(gambar, pangkal, ujung):
@@ -65,9 +103,12 @@ def ekor(gambar, pangkal, ujung):
     x, y = pangkal
     oval(draw, (x - 3, y - 3, x + 3, y + 3), BADAN)  # pangkal membulat
     draw.line((pangkal, ujung), fill=GARIS, width=7)
-    draw.line((pangkal, ujung), fill=BADAN, width=5)
-    x, y = ujung
-    oval(draw, (x - 4, y - 4, x + 4, y + 4), DADA)
+    # Tiga garis bertumpuk: gelap di bawah, terang di atas.
+    (x0, y0), (x1, y1) = pangkal, ujung
+    draw.line((pangkal, ujung), fill=BULU[2], width=5)
+    draw.line((x0, y0 - 1, x1, y1 - 1), fill=BULU[4], width=3)
+    draw.line((x0, y0 - 2, x1, y1 - 2), fill=BULU[6])
+    bulat(gambar, (x1 - 4, y1 - 4, x1 + 4, y1 + 4), KREM)
 
 
 def kepala(gambar, x, y):
@@ -76,17 +117,28 @@ def kepala(gambar, x, y):
     Hanya mata dan mulut yang berbeda antarpose, digambar pemanggilnya sesudah ini.
     """
     draw = ImageDraw.Draw(gambar)
-    bulat(gambar, (x, y, x + 36, y + 30), TERANG, KEPALA, BADAN)
-    # Telinga menggantung di kedua sisi, menutupi tepi kepala.
+    bulat(gambar, (x, y, x + 36, y + 30), BULU)
+    # Helai bulu di dahi dan pelipis.
+    helai(gambar, x, y, [(13, 3), (17, 2), (20, 4), (24, 3), (16, 7), (21, 8)], -1)
+    helai(gambar, x, y, [(9, 5), (28, 7), (7, 23), (29, 23), (31, 16)], -1)
+    helai(gambar, x, y, [(15, 4), (19, 6), (11, 7), (26, 5), (6, 14)], 1)
+    # Telinga menggantung di kedua sisi, dengan bayangannya di kepala.
+    ubah_tingkat(gambar, [(x + 5, y + n) for n in range(8, 24)], -2)
+    ubah_tingkat(gambar, [(x + 6, y + n) for n in range(10, 23)], -1)
+    ubah_tingkat(gambar, [(x + 31, y + n) for n in range(8, 24)], -1)
     for kiri in (x - 6, x + 32):
-        bulat(
-            gambar, (kiri, y + 5, kiri + 10, y + 26), TELINGA_TERANG, TELINGA, TELINGA_GELAP
-        )
+        bulat(gambar, (kiri, y + 5, kiri + 10, y + 26), BULU_TELINGA)
+        # Helai panjang searah jatuhnya telinga.
+        for dx, atas, bawah in ((3, 12, 17), (5, 17, 23), (7, 11, 16)):
+            draw.line((kiri + dx, y + atas, kiri + dx, y + bawah), fill=BULU_TELINGA[1])
+        draw.line((kiri + 4, y + 9, kiri + 4, y + 14), fill=BULU_TELINGA[4])
     # Moncong tanpa garis tepi, supaya wajahnya lembut.
-    draw.ellipse((x + 10, y + 16, x + 26, y + 28), fill=MONCONG)
+    bulat(gambar, (x + 10, y + 16, x + 26, y + 28), KREM, garis=False)
     draw.ellipse((x + 15, y + 16, x + 21, y + 19), fill=GARIS)
     draw.point((x + 17, y + 17), fill=ABU)
     for pipi in (x + 6, x + 27):
+        # Tepi pipi lebih pucat supaya membaur dengan bulu.
+        draw.rectangle((pipi, y + 18, pipi + 3, y + 21), fill=PIPI_LEMBUT)
         draw.rectangle((pipi, y + 19, pipi + 3, y + 20), fill=PIPI)
 
 
@@ -114,7 +166,7 @@ def mulut_senyum(draw, x, y):
 
 def liontin(gambar, x, y):
     """Liontin emas dengan pojok kiri atas di (x, y)."""
-    bulat(gambar, (x, y, x + 8, y + 8), KUNING, KUNING, EMAS)
+    bulat(gambar, (x, y, x + 8, y + 8), EMAS, titik=0)
 
 
 def coco_duduk(ujung_ekor, turun=0, tangan=46):
@@ -125,8 +177,13 @@ def coco_duduk(ujung_ekor, turun=0, tangan=46):
     """
     gambar, draw = kanvas()
     ekor(gambar, (40, 54), ujung_ekor)
-    bulat(gambar, (20, 34, 44, 61), TERANG, BADAN, BAYANG)
-    draw.ellipse((26, 38, 38, 57), fill=DADA)
+    bulat(gambar, (20, 34, 44, 61), BULU_BADAN)
+    bulat(gambar, (26, 38, 38, 57), KREM, garis=False)
+    helai(gambar, 20, 34, [(4, 20), (20, 19), (22, 12), (3, 10), (11, 17), (14, 14)], -1)
+    # Bayangan kepala jatuh di badan.
+    ubah_tingkat(
+        gambar, [(x, y) for x in range(20, 45) for y in range(40 + turun, 46 + turun)], -1
+    )
     kaki(gambar, 19, 55)
     kaki(gambar, 35, 55)
     kaki(gambar, 14, tangan)
@@ -180,7 +237,10 @@ def waspada(kaget):
 def tidur(napas_badan, napas_kepala, huruf_z):
     """Coco berbaring. `napas_*` = berapa piksel badan dan kepala terangkat."""
     gambar, draw = kanvas()
-    bulat(gambar, (22, 31 - napas_badan, 61, 61), TERANG, BADAN, BAYANG)
+    atas = 31 - napas_badan
+    bulat(gambar, (22, atas, 61, 61), BULU_BADAN)
+    helai(gambar, 22, atas, [(22, 3), (27, 5), (31, 8), (34, 13), (30, 17), (36, 18)], -1)
+    helai(gambar, 22, atas, [(25, 3), (29, 9), (33, 17)], 1)
     # Ekor melingkar ke depan, dengan ujung krem.
     ekor(gambar, (59, 58), (51, 58))
     x, y = 7, 29 - napas_kepala
