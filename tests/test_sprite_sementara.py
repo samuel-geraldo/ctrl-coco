@@ -26,6 +26,7 @@ SEMUA = (*MOODS, "lompat")
 WARNA_TELINGA = "#8a5a20"
 WARNA_KEPALA = "#e3a448"
 WARNA_UJUNG_EKOR = "#f3dcaa"
+WARNA_LIONTIN = "#ffb703"
 WARNA_PIPI = "#e8876a"
 
 
@@ -168,6 +169,53 @@ def test_semua_warna_ada_di_palet_panduan(app, kondisi):
             if gambar.pixelColor(x, y).alpha()
         }
         assert warna <= palet, path.name
+
+
+def kepala_tanpa_ekspresi(gambar):
+    """{(x, y): warna} kepala dan telinga, dihitung dari pojok telinga kiri.
+
+    Daerah mata, alis, dan mulut dilewati karena memang berubah menurut suasana hati. Bagian
+    di bawah telinga juga dilewati karena bisa tertutup kaki atau kalung.
+    """
+    telinga = piksel_warna(gambar, WARNA_TELINGA)
+    kiri = min(x for x, _ in telinga)
+    atas = min(y for _, y in telinga)
+    hasil = {}
+    for x in range(-1, 48):
+        for y in range(-8, 18):
+            mata = 12 <= x <= 35 and -3 <= y <= 10
+            mulut = 18 <= x <= 28 and y >= 15
+            warna = gambar.pixelColor(kiri + x, atas + y)
+            if not mata and not mulut and warna.alpha():
+                hasil[(x, y)] = warna.name()
+    return hasil
+
+
+@pytest.mark.parametrize("kondisi", SEMUA)
+def test_kepala_sama_persis_di_semua_frame(app, kondisi):
+    acuan = kepala_tanpa_ekspresi(QImage(str(berkas_frame("senang")[0])))
+    for path in berkas_frame(kondisi):
+        kepala = kepala_tanpa_ekspresi(QImage(str(path)))
+        # Di luar kepala boleh ada badan, gelembung, atau kilau.
+        beda = {titik for titik, warna in acuan.items() if kepala.get(titik) != warna}
+        assert not beda, path.name
+
+
+@pytest.mark.parametrize("kondisi", SEMUA)
+def test_liontin_kalung_terlihat_di_semua_frame(app, kondisi):
+    for path in berkas_frame(kondisi):
+        # Oranye hanya dipakai bayangan liontin; kilau lompat memakai kuning.
+        assert piksel_warna(QImage(str(path)), WARNA_LIONTIN), path.name
+
+
+@pytest.mark.parametrize("kondisi", SEMUA)
+def test_kaki_di_garis_lantai_yang_sama(app, kondisi):
+    for path in berkas_frame(kondisi):
+        gambar = QImage(str(path))
+        dasar = max(
+            y for x in range(64) for y in range(64) if gambar.pixelColor(x, y).alpha()
+        )
+        assert dasar == (63 if path.name in ("lompat_2.png", "lompat_3.png") else 62), path.name
 
 
 # --- dimuat widget ---
