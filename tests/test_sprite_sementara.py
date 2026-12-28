@@ -26,6 +26,9 @@ SEMUA = (*MOODS, "lompat")
 WARNA_TELINGA = "#8a5a20"
 WARNA_KEPALA = "#e3a448"
 WARNA_UJUNG_EKOR = "#f3dcaa"
+# Tingkat warna dari gelap ke terang.
+GRADASI_BULU = ("#b97d2e", "#c58834", "#d1923a", "#da9b41", "#e3a448", "#ebb35a", "#f4c26c")
+GRADASI_TELINGA = ("#76491a", "#8a5a20", "#996525", "#a8702a")
 WARNA_LIONTIN = "#ffb703"
 WARNA_PIPI = "#e8876a"
 
@@ -216,6 +219,16 @@ def test_kaki_di_garis_lantai_yang_sama(app, kondisi):
             y for x in range(64) for y in range(64) if gambar.pixelColor(x, y).alpha()
         )
         assert dasar == (63 if path.name in ("lompat_2.png", "lompat_3.png") else 62), path.name
+
+
+@pytest.mark.parametrize("kondisi", SEMUA)
+def test_bulu_bergradasi_halus(app, kondisi):
+    for path in berkas_frame(kondisi):
+        gambar = QImage(str(path))
+        # Minimal 20 piksel per warna, supaya setiap tingkat benar-benar terlihat.
+        for tingkat in (GRADASI_BULU, GRADASI_TELINGA):
+            for warna in tingkat:
+                assert len(piksel_warna(gambar, warna)) >= 20, (path.name, warna)
 
 
 # --- dimuat widget ---
