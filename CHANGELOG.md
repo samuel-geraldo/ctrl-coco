@@ -2,9 +2,21 @@
 
 Semua perubahan penting pada CtrlCoco dicatat di berkas ini. Formatnya mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-Belum ada versi yang dirilis, jadi semua perubahan masih di bagian **Unreleased**. Judul versi, tanggal, dan tautan perbandingan antarversi ditambahkan saat rilis.
-
 ## [Unreleased]
+
+## [0.1.0] - 2026-12-31
+
+Rilis pertama CtrlCoco: widget desktop bersama Coco untuk log harian, task, dan deadline.
+
+<p align="center">
+  <img src="docs/gambar/coco_animasi.gif" alt="Animasi Coco: tidur, senang, waspada, dan melompat" width="560">
+</p>
+
+<p align="center">
+  <img src="docs/gambar/ringkasan.png" alt="Jendela Ringkasan dari data contoh" width="360">
+  <img src="docs/gambar/tinjauan.png" alt="Jendela Tinjauan mingguan dari data contoh" width="300">
+  <img src="docs/gambar/form_ubah_task.png" alt="Form Ubah task dari data contoh" width="300">
+</p>
 
 ### Added
 
@@ -25,16 +37,24 @@ Belum ada versi yang dirilis, jadi semua perubahan masih di bagian **Unreleased*
 - Data contoh 60 hari, termasuk task yang selesai minggu ini untuk Tinjauan mingguan (#79 dan #148, PR #105 dan #149).
 - Build `CtrlCoco.exe` dengan PyInstaller sebagai artifact di GitHub Actions (#75, PR #114).
 - Skrip tangkapan layar untuk README (#88, PR #117).
-- Gambar widget (senang, waspada, tidur) dan jendela Ringkasan di README (#77, PR #143).
+- Gambar widget (tidur, senang, waspada, lompat) dan jendela Ringkasan di README (#77 dan #163, PR #143 dan #164).
 - Workflow rilis: tag versi membuat draft GitHub Release dengan `.exe`, SHA256, dan catatan dari CHANGELOG (#78, PR #144).
 - Panduan menggambar sprite (#70, PR #103).
 - Lisensi MIT untuk kode, dengan nama, logo, dan karakter Coco dikecualikan (#87, PR #115).
 - Tes otomatis, lint ruff, dan laporan cakupan tes di CI (#15, #67, dan #68, PR #16, #97, dan #125).
 - Badge cakupan tes di README, dibuat oleh CI sendiri tanpa layanan luar (#126, PR #130).
+- Sprite Coco untuk senang, waspada, tidur, dan melompat saat merayakan. Gambarnya golden retriever buatan AI (Google Gemini), dipotong dan dikecilkan oleh `tools/potong_sprite.py`, menggantikan sprite sementara buatan skrip (#71 sampai #73, #146, #161, dan #165, PR #140, #147, #162, dan #166).
 - Opsi jalan otomatis saat Windows menyala dari menu klik kanan, khusus `.exe` (#76, PR #133).
 - Studi kasus: masalah, data, dan keputusan di balik CtrlCoco, dengan contoh SQL yang dicocokkan tesnya dan gambar Ringkasan serta Tinjauan mingguan (#85, PR #138 dan #145).
-- Sprite sementara Coco untuk senang, waspada, dan tidur, dibuat skrip `tools/buat_sprite_sementara.py`; pixel art asli menyusul (#71 sampai #73, PR #140).
-- Sprite sementara Coco melompat saat merayakan, menggantikan lingkaran hijau (#146, PR #147).
+- Cadangan database otomatis, satu per hari sebelum migrasi, 7 terbaru disimpan (#153, PR #156).
+- Ubah dan hapus task yang belum selesai lewat menu **Ubah task…** (#154, PR #157).
+- Notifikasi Windows saat deadline task terdekat tinggal 60 menit, dengan ikon CtrlCoco di area notifikasi taskbar (#155, PR #158).
+- Menu ikon tray: klik untuk memunculkan Coco, klik kanan untuk **Tampilkan Coco** atau **Keluar** (#159, PR #160).
+- Task berulang setiap hari, minggu, atau bulan: menyelesaikannya langsung membuat task berikutnya (#169, PR #170).
+- Jendela **Cari…** untuk mencari judul task, nama area, dan catatan log harian (#171, PR #172).
+- Kolom `ulangi` di `task.csv` hasil ekspor, untuk task berulang (#173, PR #174).
+- Pilihan **Coco jalan-jalan** di menu klik kanan: Coco melompat-lompat pelan di atas taskbar saat senang (#185, PR #186).
+- Posisi Coco di layar dan pilihan jalan-jalan diingat setelah CtrlCoco dibuka ulang, di `pengaturan.json` (#187, PR #188).
 
 ### Changed
 
@@ -42,7 +62,9 @@ Belum ada versi yang dirilis, jadi semua perubahan masih di bagian **Unreleased*
 - Versi dependensi dikunci dan akhir baris diseragamkan lewat `.gitattributes` (#69, PR #96).
 - Ketiga form memakai satu kelas dasar (#57, PR #118).
 - Statistik task selesai dibaca lewat view `v_task_selesai`; skema database naik ke versi 3 (#83, PR #119).
+- Skema database naik ke versi 4 untuk task berulang, tanpa menyalin data lama (#169, PR #170).
 - README disusun ulang, dengan logo dan peta jalan per milestone (#32 dan #77, PR #33, #116, dan #120).
+- README diringkas ke hal penting; panduan pemakaian pindah ke `docs/panduan.md` dan urusan pengembang ke `docs/pengembangan.md` (#181, PR #182).
 
 ### Fixed
 
@@ -56,7 +78,14 @@ Belum ada versi yang dirilis, jadi semua perubahan masih di bagian **Unreleased*
 - Aset ditemukan dengan benar saat berjalan dari `.exe` (#74, PR #113).
 - Koneksi database ditutup saat aplikasi keluar dan di dalam tes (#127, PR #129).
 - Gelembung bicara Coco tidak lagi terpotong saat kalimatnya panjang (#141, PR #142).
+- CtrlCoco tetap bisa dibuka tanpa modul registri Windows (`winreg`); menu jalan otomatis cukup nonaktif (#150, PR #152).
+- Notifikasi deadline muncul untuk setiap task yang mendekati deadline, tidak hanya yang terdekat, jadi task lain yang telat tidak menghalanginya (#175, PR #178).
+- Task bulanan bertanggal 31 kembali ke tanggal 31 setelah melewati bulan pendek, bukan tertahan di 28 (#176, PR #179).
+- CtrlCoco tidak lagi macet tanpa pesan bila database dikunci program lain saat cadangan harian dibuat; pesan error muncul setelah 1 detik seperti semula (#177, PR #180).
 
 ### Removed
 
 - `assets/coco.png`, karena lisensinya tidak jelas (#23, PR #36).
+
+[Unreleased]: https://github.com/samuel-geraldo/ctrl-coco/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/samuel-geraldo/ctrl-coco/releases/tag/v0.1.0
