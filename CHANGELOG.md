@@ -4,18 +4,7 @@ Semua perubahan penting pada CtrlCoco dicatat di berkas ini. Formatnya mengikuti
 
 ## [Unreleased]
 
-## [0.2.0] - 2026-12-16
-
-### Added
-
-- Opsi jalan otomatis saat Windows menyala dari menu klik kanan, khusus `.exe` (#76, PR #133).
-- Studi kasus: masalah, data, dan keputusan di balik CtrlCoco, dengan contoh SQL yang dicocokkan tesnya dan gambar Ringkasan serta Tinjauan mingguan (#85, PR #138 dan #145).
-
-### Fixed
-
-- CtrlCoco tetap bisa dibuka tanpa modul registri Windows (`winreg`); menu jalan otomatis cukup nonaktif (#150, PR #152).
-
-## [0.1.0] - 2026-12-16
+## [0.1.0] - 2026-12-31
 
 ### Added
 
@@ -36,14 +25,19 @@ Semua perubahan penting pada CtrlCoco dicatat di berkas ini. Formatnya mengikuti
 - Data contoh 60 hari, termasuk task yang selesai minggu ini untuk Tinjauan mingguan (#79 dan #148, PR #105 dan #149).
 - Build `CtrlCoco.exe` dengan PyInstaller sebagai artifact di GitHub Actions (#75, PR #114).
 - Skrip tangkapan layar untuk README (#88, PR #117).
-- Gambar widget (senang, waspada, tidur) dan jendela Ringkasan di README (#77, PR #143).
+- Gambar widget (tidur, senang, waspada, lompat) dan jendela Ringkasan di README (#77 dan #163, PR #143 dan #164).
 - Workflow rilis: tag versi membuat draft GitHub Release dengan `.exe`, SHA256, dan catatan dari CHANGELOG (#78, PR #144).
 - Panduan menggambar sprite (#70, PR #103).
 - Lisensi MIT untuk kode, dengan nama, logo, dan karakter Coco dikecualikan (#87, PR #115).
 - Tes otomatis, lint ruff, dan laporan cakupan tes di CI (#15, #67, dan #68, PR #16, #97, dan #125).
 - Badge cakupan tes di README, dibuat oleh CI sendiri tanpa layanan luar (#126, PR #130).
-- Sprite sementara Coco untuk senang, waspada, dan tidur, dibuat skrip `tools/buat_sprite_sementara.py`; pixel art asli menyusul (#71 sampai #73, PR #140).
-- Sprite sementara Coco melompat saat merayakan, menggantikan lingkaran hijau (#146, PR #147).
+- Sprite Coco untuk senang, waspada, tidur, dan melompat saat merayakan. Gambarnya golden retriever buatan AI (Google Gemini), dipotong dan dikecilkan oleh `tools/potong_sprite.py`, menggantikan sprite sementara buatan skrip (#71 sampai #73, #146, #161, dan #165, PR #140, #147, #162, dan #166).
+- Opsi jalan otomatis saat Windows menyala dari menu klik kanan, khusus `.exe` (#76, PR #133).
+- Studi kasus: masalah, data, dan keputusan di balik CtrlCoco, dengan contoh SQL yang dicocokkan tesnya dan gambar Ringkasan serta Tinjauan mingguan (#85, PR #138 dan #145).
+- Cadangan database otomatis, satu per hari sebelum migrasi, 7 terbaru disimpan (#153, PR #156).
+- Ubah dan hapus task yang belum selesai lewat menu **Ubah task…** (#154, PR #157).
+- Notifikasi Windows saat deadline task terdekat tinggal 60 menit, dengan ikon CtrlCoco di area notifikasi taskbar (#155, PR #158).
+- Menu ikon tray: klik untuk memunculkan Coco, klik kanan untuk **Tampilkan Coco** atau **Keluar** (#159, PR #160).
 
 ### Changed
 
@@ -65,11 +59,11 @@ Semua perubahan penting pada CtrlCoco dicatat di berkas ini. Formatnya mengikuti
 - Aset ditemukan dengan benar saat berjalan dari `.exe` (#74, PR #113).
 - Koneksi database ditutup saat aplikasi keluar dan di dalam tes (#127, PR #129).
 - Gelembung bicara Coco tidak lagi terpotong saat kalimatnya panjang (#141, PR #142).
+- CtrlCoco tetap bisa dibuka tanpa modul registri Windows (`winreg`); menu jalan otomatis cukup nonaktif (#150, PR #152).
 
 ### Removed
 
 - `assets/coco.png`, karena lisensinya tidak jelas (#23, PR #36).
 
-[Unreleased]: https://github.com/samuel-geraldo/ctrl-coco/compare/v0.2.0...HEAD
-[0.2.0]: https://github.com/samuel-geraldo/ctrl-coco/compare/v0.1.0...v0.2.0
+[Unreleased]: https://github.com/samuel-geraldo/ctrl-coco/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/samuel-geraldo/ctrl-coco/releases/tag/v0.1.0

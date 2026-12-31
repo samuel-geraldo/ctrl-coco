@@ -391,7 +391,7 @@ Satu fitur = satu issue = satu pull request (`Closes #N`). Perubahan di-review l
 
 Mengikuti milestone di GitHub. Perubahan yang sudah masuk tercatat di [CHANGELOG.md](CHANGELOG.md).
 
-**v0.1.0** (tenggat 9 Desember 2026)
+**v0.1.0** (rilis pertama)
 
 - [x] Tahap 1 sampai 4: ERD, inti data, streak, widget, kondisi Coco, dan animasi
 - [x] Tahap 5: form tambah task, log harian, dan selesaikan task
@@ -407,16 +407,19 @@ Mengikuti milestone di GitHub. Perubahan yang sudah masuk tercatat di [CHANGELOG
 - [x] Kelas dasar form untuk tiga form
 - [x] Laporan cakupan tes dan badge di README
 - [x] Skrip tangkapan layar otomatis
-- [ ] Sprite pixel art Coco yang asli (senang, waspada, tidur)
 - [x] README bergambar
+- [x] Opsi jalan otomatis saat Windows menyala
+- [x] Studi kasus portofolio
+- [x] Cadangan database harian
+- [x] Ubah dan hapus task
+- [x] Notifikasi deadline dan menu ikon tray
+- [x] Gambar Coco untuk semua pose (golden retriever buatan AI)
 - [ ] CHANGELOG dengan tanggal rilis
 - [ ] GitHub Release v0.1.0 dengan `.exe`
 
-**v0.2.0** (tenggat 19 Desember 2026)
+**Sesudah v0.1.0**
 
-- [x] Opsi jalan otomatis saat Windows menyala
-- [x] Studi kasus portofolio
-- [ ] GitHub Release v0.2.0
+- [ ] Gambar Coco buatan tangan (pixel art)
 
 ## Lisensi
 
