@@ -55,6 +55,10 @@ def test_workflow_rilis_bisa_menyusun_catatan_v010():
         "#169",  # task berulang
         "#171",  # cari
         "#173",  # kolom ulangi di CSV
+        "#175",  # notifikasi semua task
+        "#176",  # bulanan kembali ke tanggal asal
+        "#177",  # cadangan saat database terkunci
+        "#181",  # README ringkas
     ],
 )
 def test_perubahan_yang_sudah_di_main_tercatat_di_v010(issue):
