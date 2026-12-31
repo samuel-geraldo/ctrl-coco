@@ -2,8 +2,8 @@ import sqlite3
 from datetime import datetime
 from pathlib import Path
 
-from PySide6.QtCore import Qt, QTimer
-from PySide6.QtGui import QIcon
+from PySide6.QtCore import QPoint, Qt, QTimer
+from PySide6.QtGui import QGuiApplication, QIcon
 from PySide6.QtWidgets import (
     QApplication,
     QFileDialog,
@@ -33,6 +33,7 @@ from ctrlcoco.jalan import LANGKAH_PX, boleh_jalan, langkah_jalan
 from ctrlcoco.jendela_cari import JendelaCari
 from ctrlcoco.klik import adalah_klik
 from ctrlcoco.mood import MOODS, get_mood
+from ctrlcoco.pengaturan import Pengaturan, baca, simpan
 from ctrlcoco.pengingat import Pengingat
 from ctrlcoco.perayaan import Perayaan, jenis_perayaan_log
 from ctrlcoco.pesan import (
@@ -66,10 +67,22 @@ BUBBLE_STYLE = (
 )
 
 
+def posisi_di_layar(titik: QPoint) -> bool:
+    """True bila titik ada di salah satu layar yang tersambung sekarang."""
+    return QGuiApplication.screenAt(titik) is not None
+
+
 class CocoWidget(QWidget):
-    def __init__(self, conn: sqlite3.Connection, sprite_dir: Path | None = None):
+    def __init__(
+        self,
+        conn: sqlite3.Connection,
+        sprite_dir: Path | None = None,
+        pengaturan_path: Path | None = None,
+    ):
         super().__init__()
         self.conn = conn
+        # pengaturan.json (#187); None = tidak membaca atau menyimpan apa pun (tes).
+        self._pengaturan_path = pengaturan_path
         self._drag_offset = None
         self._posisi_tekan = None  # posisi layar saat tombol kiri ditekan (klik vs seret)
         self.bereaksi = False
@@ -143,6 +156,25 @@ class CocoWidget(QWidget):
         self.jalan_timer = QTimer(self)
         self.jalan_timer.setInterval(INTERVAL_JALAN_MS)
         self.jalan_timer.timeout.connect(self.langkah)
+
+        if pengaturan_path is not None:
+            self._pakai_pengaturan(baca(pengaturan_path))
+
+    # --- pengaturan yang diingat (#187) ---
+
+    def _pakai_pengaturan(self, pengaturan: Pengaturan) -> None:
+        # Posisi dipakai hanya bila masih di layar (monitor kedua bisa sudah dicabut).
+        if pengaturan.x is not None and posisi_di_layar(QPoint(pengaturan.x, pengaturan.y)):
+            self.move(pengaturan.x, pengaturan.y)
+        if pengaturan.jalan_jalan:
+            self.jalan_jalan = True
+            self.jalan_timer.start()
+
+    def simpan_pengaturan(self) -> None:
+        """Tulis posisi sekarang dan pilihan jalan-jalan ke pengaturan.json."""
+        if self._pengaturan_path is None:
+            return
+        simpan(self._pengaturan_path, Pengaturan(self.x(), self.y(), self.jalan_jalan))
 
     def refresh(self, now: datetime | None = None) -> None:
         """Baca ulang data dari database, lalu perbarui gelembung dan kondisi Coco."""
@@ -237,6 +269,7 @@ class CocoWidget(QWidget):
         else:
             self.jalan_timer.stop()
             self._ganti_jalan(False)
+        self.simpan_pengaturan()
 
     def _ganti_jalan(self, jalan: bool) -> None:
         """Catat apakah Coco sedang berjalan; frame diulang dari awal bila berganti."""
@@ -387,6 +420,8 @@ class CocoWidget(QWidget):
             tekan, lepas = self._posisi_tekan, event.globalPosition().toPoint()
             if adalah_klik((tekan.x(), tekan.y()), (lepas.x(), lepas.y())):
                 self.mulai_reaksi()
+            else:
+                self.simpan_pengaturan()  # selesai diseret: ingat posisi barunya
         self._drag_offset = None
         self._posisi_tekan = None
 
