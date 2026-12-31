@@ -144,10 +144,10 @@ Klik kanan widget lalu pilih **Ekspor CSV…** dan pilih folder tujuan. Dua file
 
 | File | Kolom |
 | --- | --- |
-| `task.csv` | `area`, `judul`, `tenggat`, `status`, `dibuat`, `selesai` |
+| `task.csv` | `area`, `judul`, `tenggat`, `status`, `dibuat`, `selesai`, `ulangi` |
 | `daily_log.csv` | `tanggal`, `claude_code`, `github`, `catatan` |
 
-`area` berisi nama area. `status` bernilai `belum` atau `selesai`, centang log bernilai `ya` atau `tidak`, dan nilai yang kosong ditulis sebagai sel kosong. File memakai UTF-8 dengan BOM, jadi bisa langsung dibuka di Excel tanpa huruf yang rusak. Bila `task.csv` atau `daily_log.csv` sudah ada di folder itu, widget bertanya dulu sebelum menimpanya. Bila gagal menulis (misalnya folder tidak bisa ditulisi), pesan penyebabnya muncul dan widget tetap berjalan. Impor dari CSV belum ada.
+`area` berisi nama area. `status` bernilai `belum` atau `selesai`. `ulangi` kosong untuk task biasa, atau `harian`, `mingguan`, `bulanan` untuk [task berulang](#task-berulang). Centang log bernilai `ya` atau `tidak`, dan nilai yang kosong ditulis sebagai sel kosong. File memakai UTF-8 dengan BOM, jadi bisa langsung dibuka di Excel tanpa huruf yang rusak. Bila `task.csv` atau `daily_log.csv` sudah ada di folder itu, widget bertanya dulu sebelum menimpanya. Bila gagal menulis (misalnya folder tidak bisa ditulisi), pesan penyebabnya muncul dan widget tetap berjalan. Impor dari CSV belum ada.
 
 ### Jalan otomatis saat Windows menyala
 
