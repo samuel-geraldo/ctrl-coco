@@ -84,13 +84,14 @@ GAMBAR_FITUR = (
     "docs/gambar/widget_senang.png",
     "docs/gambar/widget_waspada.png",
     "docs/gambar/widget_tidur.png",
+    "docs/gambar/widget_lompat.png",
     "docs/gambar/ringkasan.png",
 )
 
 
 @pytest.mark.parametrize("gambar", GAMBAR_FITUR)
 def test_fitur_menampilkan_gambar_dari_skrip_tangkapan_layar(gambar):
-    # #77: gambar widget (tiga kondisi Coco) dan Ringkasan tampil di bagian Fitur.
+    # #77: gambar widget (empat ekspresi Coco) dan Ringkasan tampil di bagian Fitur.
     assert f'src="{gambar}"' in isi_bagian("Fitur")
     assert (REPO / gambar).is_file()
 
@@ -182,3 +183,16 @@ def test_notifikasi_menjelaskan_menu_ikon_tray():
     # #159: klik ikon tray dan menunya.
     fitur = isi_bagian("Fitur")
     assert "**Tampilkan Coco**" in fitur
+
+
+def test_tabel_ekspresi_menamai_dan_menjelaskan_keempat_ekspresi():
+    # #163: tiap gambar Coco punya nama dan keterangan kapan ekspresi itu muncul.
+    tabel = re.search(r"<table>.*?</table>", isi_bagian("Fitur"), re.DOTALL).group(0)
+    assert re.findall(r"widget_(\w+)\.png", tabel) == ["tidur", "senang", "waspada", "lompat"]
+    keterangan = re.findall(r"<b>(\w+)</b><br>([^<]+)</td>", tabel)
+    assert [nama for nama, _ in keterangan] == ["Tidur", "Senang", "Waspada", "Lompat"]
+
+
+def test_bagian_gambar_menyebut_widget_lompat():
+    bagian = README.split("### Membuat gambar README", 1)[1].split("\n### ", 1)[0]
+    assert "`widget_lompat.png`" in bagian
