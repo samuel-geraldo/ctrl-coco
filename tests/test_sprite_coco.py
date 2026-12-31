@@ -1,4 +1,4 @@
-"""Penjaga sprite sementara Coco (#71-#73, lompat #146), buatan tools/buat_sprite_sementara.py.
+"""Penjaga sprite Coco dari gambar AI (#165), dipotong oleh tools/potong_sprite.py.
 
 Header PNG dibaca langsung dan gambarnya lewat QImage, jadi tes tidak butuh Pillow.
 """
@@ -17,20 +17,18 @@ from ctrlcoco.sprites import SPRITE_WIDTH, load_frames, placeholder_frames
 from ctrlcoco.widget import CocoWidget
 
 REPO = Path(__file__).resolve().parents[1]
-SKRIP = "tools/buat_sprite_sementara.py"
+SKRIP = "tools/potong_sprite.py"
+SUMBER = "tools/sumber/coco_gemini.png"
 NOW = datetime(2026, 3, 10, 9, 30)
 JENIS_RGBA = 6  # kolom "color type" di header PNG: truecolor dengan alfa
 # Tiga kondisi Coco ditambah lompat untuk perayaan (#146).
 SEMUA = (*MOODS, "lompat")
 # Warna ciri Coco di palet docs/sprite.md.
-WARNA_TELINGA = "#8a5a20"
-WARNA_KEPALA = "#e3a448"
-WARNA_UJUNG_EKOR = "#f3dcaa"
-# Tingkat warna dari gelap ke terang.
-GRADASI_BULU = ("#b97d2e", "#c58834", "#d1923a", "#da9b41", "#e3a448", "#ebb35a", "#f4c26c")
-GRADASI_TELINGA = ("#76491a", "#8a5a20", "#996525", "#a8702a")
-WARNA_LIONTIN = "#ffb703"
-WARNA_PIPI = "#e8876a"
+WARNA_GARIS = "#6a2620"
+WARNA_KALUNG = "#cf4038"
+WARNA_LIONTIN = "#f0b62e"
+WARNA_LIDAH = "#f09a8c"
+LANTAI = 62
 
 
 def berkas_frame(kondisi):
@@ -66,8 +64,14 @@ def siapkan_senang(conn):
 
 # --- berkas ---
 
-def test_skrip_pembuat_ada_dan_pillow_hanya_dependensi_alat():
+def test_skrip_dan_gambar_sumber_ada():
     assert (REPO / SKRIP).is_file()
+    assert (REPO / SUMBER).is_file()
+    # Skrip lama akan menimpa gambar baru bila masih ada dan dijalankan.
+    assert not (REPO / "tools" / "buat_sprite_sementara.py").exists()
+
+
+def test_pillow_hanya_dependensi_alat():
     assert "pillow==" in (REPO / "requirements-tools.txt").read_text(encoding="utf-8").lower()
     assert "pillow" not in (REPO / "requirements.txt").read_text(encoding="utf-8").lower()
 
@@ -104,59 +108,38 @@ def test_frame_tidak_semuanya_sama(app, kondisi):
     assert any(g != gambar[0] for g in gambar[1:])
 
 
-# --- anjing yang sama di semua pose (#161) ---
+# --- hasil potongan bersih dan seragam (#165) ---
 
-def piksel_warna(gambar, warna):
-    """Titik (x, y) yang berwarna tepat `warna`."""
+def isi(gambar):
+    """{(x, y): QColor} semua piksel yang tidak kosong."""
     return {
-        (x, y)
+        (x, y): gambar.pixelColor(x, y)
         for x in range(gambar.width())
         for y in range(gambar.height())
-        if gambar.pixelColor(x, y).alpha() and gambar.pixelColor(x, y).name() == warna
+        if gambar.pixelColor(x, y).alpha()
     }
 
 
-def bentuk(titik):
-    """Titik digeser ke pojok kiri atas, jadi yang dibandingkan bentuknya, bukan letaknya."""
-    kiri = min(x for x, _ in titik)
-    atas = min(y for _, y in titik)
-    return {(x - kiri, y - atas) for x, y in titik}
+def titik_warna(gambar, warna):
+    return {titik for titik, w in isi(gambar).items() if w.name() == warna}
 
 
 @pytest.mark.parametrize("kondisi", SEMUA)
-def test_telinga_sama_dengan_pose_tidur(app, kondisi):
-    acuan = bentuk(piksel_warna(QImage(str(berkas_frame("tidur")[0])), WARNA_TELINGA))
+def test_tidak_ada_sisa_latar_magenta(app, kondisi):
     for path in berkas_frame(kondisi):
-        telinga = piksel_warna(QImage(str(path)), WARNA_TELINGA)
-        assert telinga and bentuk(telinga) == acuan, path.name
+        for titik, w in isi(QImage(str(path))).items():
+            # Ungu berarti merah dan biru sama-sama lebih kuat daripada hijau.
+            assert min(w.red(), w.blue()) - w.green() <= 0, (path.name, titik, w.name())
 
 
 @pytest.mark.parametrize("kondisi", SEMUA)
-def test_telinga_menggantung_di_bawah_puncak_kepala(app, kondisi):
+def test_garis_luar_gelap_dan_utuh(app, kondisi):
     for path in berkas_frame(kondisi):
-        gambar = QImage(str(path))
-        puncak_telinga = min(y for _, y in piksel_warna(gambar, WARNA_TELINGA))
-        puncak_kepala = min(y for _, y in piksel_warna(gambar, WARNA_KEPALA))
-        assert puncak_telinga > puncak_kepala, path.name
-
-
-@pytest.mark.parametrize("kondisi", SEMUA)
-def test_ujung_ekor_krem_di_semua_pose(app, kondisi):
-    for path in berkas_frame(kondisi):
-        krem = piksel_warna(QImage(str(path)), WARNA_UJUNG_EKOR)
-        # Dada juga krem, tetapi letaknya di tengah; ekor selalu di sisi kanan.
-        assert any(x >= 48 for x, _ in krem), path.name
-
-
-@pytest.mark.parametrize("kondisi", SEMUA)
-def test_pipi_merona_di_kedua_sisi(app, kondisi):
-    for path in berkas_frame(kondisi):
-        gambar = QImage(str(path))
-        kepala = [x for x, _ in piksel_warna(gambar, WARNA_KEPALA)]
-        pipi = {x for x, _ in piksel_warna(gambar, WARNA_PIPI)}
-        assert pipi, path.name
-        assert min(kepala) < min(pipi) < max(pipi) < max(kepala), path.name
-        assert max(pipi) - min(pipi) > 15, path.name  # dua pipi, bukan satu
+        piksel = isi(QImage(str(path)))
+        for (x, y), w in piksel.items():
+            tetangga = ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1))
+            if any(t not in piksel for t in tetangga):
+                assert w.name() == WARNA_GARIS, (path.name, x, y)
 
 
 @pytest.mark.parametrize("kondisi", SEMUA)
@@ -164,71 +147,40 @@ def test_semua_warna_ada_di_palet_panduan(app, kondisi):
     panduan = (REPO / "docs" / "sprite.md").read_text(encoding="utf-8")
     palet = set(re.findall(r"^\|[^|]+\| `(#[0-9a-f]{6})` \|", panduan, re.MULTILINE))
     for path in berkas_frame(kondisi):
-        gambar = QImage(str(path))
-        warna = {
-            gambar.pixelColor(x, y).name()
-            for x in range(64)
-            for y in range(64)
-            if gambar.pixelColor(x, y).alpha()
-        }
-        assert warna <= palet, path.name
-
-
-def kepala_tanpa_ekspresi(gambar):
-    """{(x, y): warna} kepala dan telinga, dihitung dari warna dasar telinga kiri.
-
-    Daerah mata, alis, dan mulut dilewati karena memang berubah menurut suasana hati. Bagian
-    di bawah telinga juga dilewati karena bisa tertutup kaki atau kalung.
-    """
-    telinga = piksel_warna(gambar, WARNA_TELINGA)
-    kiri = min(x for x, _ in telinga)
-    atas = min(y for _, y in telinga)
-    hasil = {}
-    for x in range(-2, 47):
-        for y in range(-13, 13):
-            mata = 11 <= x <= 34 and -8 <= y <= 5
-            mulut = 17 <= x <= 27 and y >= 10
-            warna = gambar.pixelColor(kiri + x, atas + y)
-            if not mata and not mulut and warna.alpha():
-                hasil[(x, y)] = warna.name()
-    return hasil
-
-
-@pytest.mark.parametrize("kondisi", SEMUA)
-def test_kepala_sama_persis_di_semua_frame(app, kondisi):
-    acuan = kepala_tanpa_ekspresi(QImage(str(berkas_frame("senang")[0])))
-    for path in berkas_frame(kondisi):
-        kepala = kepala_tanpa_ekspresi(QImage(str(path)))
-        # Di luar kepala boleh ada badan, gelembung, atau kilau.
-        beda = {titik for titik, warna in acuan.items() if kepala.get(titik) != warna}
-        assert not beda, path.name
-
-
-@pytest.mark.parametrize("kondisi", SEMUA)
-def test_liontin_kalung_terlihat_di_semua_frame(app, kondisi):
-    for path in berkas_frame(kondisi):
-        # Oranye hanya dipakai bayangan liontin; kilau lompat memakai kuning.
-        assert piksel_warna(QImage(str(path)), WARNA_LIONTIN), path.name
+        assert {w.name() for w in isi(QImage(str(path))).values()} <= palet, path.name
 
 
 @pytest.mark.parametrize("kondisi", SEMUA)
 def test_kaki_di_garis_lantai_yang_sama(app, kondisi):
     for path in berkas_frame(kondisi):
-        gambar = QImage(str(path))
-        dasar = max(
-            y for x in range(64) for y in range(64) if gambar.pixelColor(x, y).alpha()
-        )
-        assert dasar == (63 if path.name in ("lompat_2.png", "lompat_3.png") else 62), path.name
+        dasar = max(y for _, y in isi(QImage(str(path))))
+        # Hanya puncak lompatan yang terangkat dari lantai.
+        assert dasar == (LANTAI - 2 if path.name == "lompat_2.png" else LANTAI), path.name
 
 
-@pytest.mark.parametrize("kondisi", SEMUA)
-def test_bulu_bergradasi_halus(app, kondisi):
+def test_ukuran_kepala_seragam_di_pose_duduk(app):
+    # Kepala menghadap depan dengan pose telinga yang sama; lebarnya boleh beda 1 piksel
+    # karena gambar aslinya juga begitu.
+    lebar = []
+    for kondisi in ("senang", "waspada"):
+        atas = [x for x, y in isi(QImage(str(berkas_frame(kondisi)[0]))) if y < 30]
+        lebar.append(max(atas) - min(atas) + 1)
+    assert abs(lebar[0] - lebar[1]) <= 1
+
+
+@pytest.mark.parametrize("kondisi", ["senang", "waspada", "lompat"])
+def test_kalung_dan_liontin_terlihat(app, kondisi):
     for path in berkas_frame(kondisi):
         gambar = QImage(str(path))
-        # Minimal 20 piksel per warna, supaya setiap tingkat benar-benar terlihat.
-        for tingkat in (GRADASI_BULU, GRADASI_TELINGA):
-            for warna in tingkat:
-                assert len(piksel_warna(gambar, warna)) >= 20, (path.name, warna)
+        assert titik_warna(gambar, WARNA_KALUNG), path.name
+        assert titik_warna(gambar, WARNA_LIONTIN), path.name
+
+
+def test_lidah_hanya_saat_senang_dan_lompat(app):
+    for kondisi in SEMUA:
+        for path in berkas_frame(kondisi):
+            ada = bool(titik_warna(QImage(str(path)), WARNA_LIDAH))
+            assert ada == (kondisi in ("senang", "lompat")), path.name
 
 
 # --- dimuat widget ---
@@ -291,16 +243,23 @@ def test_jumlah_frame_sama_dengan_tabel_panduan(kondisi):
     assert int(baris.group(1)) == len(berkas_frame(kondisi))
 
 
-def test_readme_menyebut_sprite_sementara_buatan_skrip():
+def test_readme_menyebut_asal_gambar_dengan_jujur():
     readme = (REPO / "README.md").read_text(encoding="utf-8")
     bagian = re.search(r"^### Sprite$(.*?)(?=^##)", readme, re.MULTILINE | re.DOTALL).group(1)
-    assert "sementara" in bagian
-    assert SKRIP in bagian
+    for teks in ("dibuat dengan AI", "Gemini", "bukan digambar tangan", SKRIP):
+        assert teks in bagian
     assert "assets/LICENSE-ASSETS.md" in bagian
-    assert "lingkaran berwarna per kondisi" not in readme
-    assert "Kenapa Coco masih berupa lingkaran berwarna" not in readme
+    assert "buat_sprite_sementara" not in readme
 
 
-def test_readme_tidak_lagi_menyebut_lingkaran_hijau():
+@pytest.mark.parametrize("dokumen", ["assets/LICENSE-ASSETS.md", "docs/sprite.md"])
+def test_dokumen_aset_menyebut_gambar_ai(dokumen):
+    isi_dokumen = (REPO / dokumen).read_text(encoding="utf-8")
+    assert "Gemini" in isi_dokumen
+    assert "bukan digambar tangan" in isi_dokumen
+
+
+def test_readme_tidak_lagi_menyebut_lingkaran():
     readme = (REPO / "README.md").read_text(encoding="utf-8")
     assert "lingkaran hijau" not in readme
+    assert "lingkaran berwarna per kondisi" not in readme

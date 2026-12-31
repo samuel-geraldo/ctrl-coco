@@ -1,12 +1,19 @@
 # Panduan sprite Coco
 
-Panduan ini berisi aturan menggambar sprite Coco supaya semua kondisi konsisten dan terbaca oleh widget. Sprite digambar di [Piskel](https://www.piskelapp.com/).
+Panduan ini berisi aturan menggambar sprite Coco supaya semua kondisi konsisten dan terbaca oleh widget. Bagian Piskel di bawah berlaku bila Coco nanti digambar tangan.
 
 ## Status saat ini
 
-Sprite `senang`, `waspada`, `tidur`, dan `lompat` di `assets/sprites/` masih **sementara**, dibuat oleh `tools/buat_sprite_sementara.py` (Pillow, tanpa aset luar) dan belum punya berkas `.piskel`. Pixel art asli tetap dikerjakan di #71 sampai #73 mengikuti panduan ini.
+Gambar `senang`, `waspada`, `tidur`, dan `lompat` dibuat dengan AI (Google Gemini) atas permintaan Samuel, bukan digambar tangan (#165). `tools/potong_sprite.py` mengolah lembar aslinya, `tools/sumber/coco_gemini.png`:
 
-Saat menggantinya, hapus dulu semua `<kondisi>_<n>.png` lama milik kondisi itu. Bila gambar baru hanya 2 frame sedangkan `senang_3.png` dan `senang_4.png` masih tertinggal, widget akan memutar campuran gambar lama dan baru. Jangan menjalankan skrip itu lagi sesudahnya, karena skrip menimpa ketiga kondisi.
+1. Tiap pose dipotong, lalu latar magenta dan rona ungu di tepinya dibuang.
+2. Semua pose dikecilkan dengan skala yang sama (0,78) dan kakinya diletakkan di garis lantai yang sama.
+3. Warna dibulatkan ke palet di bawah. Mata (waspada dan lompat) serta liontin digambar ulang oleh skrip karena rusak saat dikecilkan.
+4. Frame gerak dibuat dari gambar yang sama: napas, ekor bergoyang, dan lompatan.
+
+Untuk mengubah hasilnya, ubah skrip itu lalu jalankan lagi; jangan menyunting PNG-nya langsung karena akan tertimpa.
+
+Pixel art gambar tangan tetap terbuka di #71 sampai #73. Saat menggantinya, hapus dulu semua `<kondisi>_<n>.png` lama milik kondisi itu, supaya widget tidak memutar campuran gambar lama dan baru, dan jangan menjalankan skrip itu lagi sesudahnya karena semua kondisi akan tertimpa.
 
 ## Ringkasan aturan
 
@@ -65,8 +72,8 @@ Kondisi yang belum punya berkas memakai gambar sementara (lingkaran berwarna), j
 | `lompat` | 3 | `lompat_1.png` sampai `lompat_3.png` | perayaan: tonggak streak, log baru lengkap, task selesai |
 
 - Dua frame cukup untuk gerak sederhana, misalnya berkedip atau bernapas. Frame 2 sebaiknya hanya sedikit berbeda dari frame 1, supaya gerakannya halus.
-- Tiap kondisi boleh 2 sampai 4 frame. Bila jumlahnya diubah, perbarui tabel ini; tes `tests/test_sprite_sementara.py` mencocokkannya dengan berkas.
-- `lompat` sementara: ancang-ancang, melayang dengan kilau, lalu mendarat (#146). Bila berkasnya dihapus, perayaan kembali memakai lingkaran hijau.
+- Tiap kondisi boleh 2 sampai 4 frame. Bila jumlahnya diubah, perbarui tabel ini; tes `tests/test_sprite_coco.py` mencocokkannya dengan berkas.
+- `lompat`: ancang-ancang (pose senang yang merendah), puncak lompatan, lalu turun. Bila berkasnya dihapus, perayaan kembali memakai lingkaran hijau.
 
 ## Kecepatan animasi
 
@@ -78,39 +85,35 @@ Gambarlah dengan kecepatan ini dalam pikiran: di Piskel, atur pratinjau ke 2 FPS
 
 ## Palet warna Coco
 
-Warna diambil dari logo Coco (`assets/logo.svg`), yang juga pixel art. Pakai warna dari daftar ini supaya sprite cocok dengan logo. Angka di kolom terakhir menunjukkan seberapa sering warna itu muncul di logo.
+Warna diambil dari gambar Coco dan dibulatkan supaya semua pose memakai warna yang sama. Daftar ini sama dengan palet di `tools/potong_sprite.py`.
 
-| Kelompok | Kode hex | Jumlah di logo |
-|---|---|---|
-| Gelap (garis) | `#2a1a10` | 9 |
-| Gelap (garis) | `#4a3220` | 79 |
-| Gelap | `#76491a` | 15 |
-| Gelap | `#8a5a20` | 40 |
-| Cokelat | `#a8702a` | 26 |
-| Cokelat | `#b97d2e` | 43 |
-| Cokelat | `#b9822f` | 3 |
-| Cokelat | `#d1923a` | 99 |
-| Cokelat | `#e3a448` | 83 |
-| Terang | `#f4c26c` | 21 |
-| Terang | `#e3c88e` | 18 |
-| Terang | `#f3dcaa` | 31 |
-| Terang | `#faebc6` | 11 |
-| Kuning | `#ffb703` | 5 |
-| Kuning | `#ffd23f` | 8 |
-| Kuning | `#fff3b0` | 1 |
-| Abu-abu | `#7b8794` | 14 |
-| Abu-abu | `#dfe6ee` | 17 |
-| Gelap (tambahan) | `#633c18` | 0, untuk gradasi |
-| Cokelat (tambahan) | `#996525` | 0, untuk gradasi |
-| Cokelat (tambahan) | `#c58834` | 0, untuk gradasi |
-| Cokelat (tambahan) | `#da9b41` | 0, untuk gradasi |
-| Cokelat (tambahan) | `#ebb35a` | 0, untuk gradasi |
-| Terang (tambahan) | `#ebd29c` | 0, untuk gradasi |
-| Terang (tambahan) | `#f7e4b8` | 0, untuk gradasi |
-| Kuning (tambahan) | `#e09a10` | 0, untuk gradasi |
-| Merah (tambahan) | `#e6965a` | 0, untuk gradasi |
-| Merah (tambahan) | `#e8876a` | 0, untuk pipi dan lidah |
-| Merah (tambahan) | `#c8403a` | 0, untuk tanda seru |
+| Kelompok | Kode hex |
+|---|---|
+| Garis | `#441710` |
+| Garis | `#6a2620` |
+| Bulu | `#833528` |
+| Bulu | `#9b4a34` |
+| Bulu | `#b1653f` |
+| Bulu | `#c77646` |
+| Bulu | `#d7874b` |
+| Bulu | `#e19553` |
+| Bulu | `#e5a261` |
+| Bulu | `#f0ad61` |
+| Bulu | `#f4ba6e` |
+| Bulu | `#fbc77e` |
+| Krem | `#ce9d75` |
+| Krem | `#e4af7b` |
+| Krem | `#f9cf90` |
+| Krem | `#fad99f` |
+| Krem | `#fee7ae` |
+| Putih mata | `#fff6ea` |
+| Merah kalung | `#a82c2c` |
+| Merah kalung | `#cf4038` |
+| Lidah | `#e0776c` |
+| Lidah | `#f09a8c` |
+| Liontin | `#c8861e` |
+| Liontin | `#f0b62e` |
+| Liontin | `#ffdf6a` |
 
 Tips di Piskel: buka panel palet, buat palet baru, lalu masukkan kode hex di atas satu per satu.
 
@@ -160,5 +163,5 @@ Coba sprite dengan database contoh (`demo.db`), bukan database harian.
 
 ## Lisensi aset
 
-- Sprite asli Coco digambar sendiri di Piskel; sprite sementara dibuat skrip milik repo ini. Jangan menyalin atau menjiplak gambar dari sumber lain, supaya asal-usul dan lisensinya jelas.
+- Gambar Coco saat ini dibuat dengan AI (Google Gemini) atas permintaan Samuel, bukan digambar tangan. Bila nanti digambar tangan, jangan menyalin atau menjiplak gambar dari sumber lain, dan perbarui catatan asal gambar di README serta `assets/LICENSE-ASSETS.md`.
 - Kode CtrlCoco akan berlisensi MIT, tetapi nama CtrlCoco, logo, dan karakter Coco beserta sprite-nya (`assets/sprites/`) **tidak** termasuk lisensi itu dan tidak boleh dipakai ulang tanpa izin. Rinciannya diatur di issue #87 (berkas `LICENSE` dan `assets/LICENSE-ASSETS.md`).

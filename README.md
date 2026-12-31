@@ -51,7 +51,7 @@ Proyek ini sekaligus latihan membangun aplikasi kecil secara utuh dan rapi: desa
   <img src="docs/gambar/ringkasan.png" alt="Jendela Ringkasan: heatmap hari valid, completion rate per area, dan statistik lain dari data contoh" width="382">
 </p>
 
-Semua gambar di atas dibuat otomatis dari data contoh fiktif (lihat [Membuat gambar README](#membuat-gambar-readme)), bukan dari data pribadi. Gambar Coco saat ini masih **sementara**: pixel art sederhana buatan skrip untuk waspada, senang, tidur, dan lompatan saat merayakan. Pixel art asli menyusul; cara mengganti gambarnya ada di bagian [Sprite](#sprite).
+Semua gambar di atas dibuat otomatis dari data contoh fiktif (lihat [Membuat gambar README](#membuat-gambar-readme)), bukan dari data pribadi. Gambar Coco dibuat dengan AI (Google Gemini) atas permintaan Samuel, bukan digambar tangan, lalu dipotong dan dikecilkan dengan skrip; caranya ada di bagian [Sprite](#sprite).
 
 ### Coco dan suasana hatinya
 
@@ -219,7 +219,7 @@ Untuk mengisi ulang, hapus `demo.db` lalu jalankan skripnya lagi.
 
 **Kalau database rusak atau terhapus?** Pulihkan dari cadangan harian di `%APPDATA%\CtrlCoco\cadangan`, lihat [Lokasi data](#lokasi-data).
 
-**Apakah gambar Coco ini sudah final?** Belum. Sprite waspada, senang, tidur, dan lompat (perayaan) masih sementara (buatan skrip) sampai pixel art aslinya selesai digambar, lihat [Sprite](#sprite).
+**Siapa yang menggambar Coco?** Gambarnya dibuat dengan AI (Google Gemini) atas permintaan Samuel, bukan digambar tangan. Pixel art gambar tangan mungkin menyusul, lihat [Sprite](#sprite).
 
 **Bagaimana mencoba tanpa mengisi data sendiri?** Pakai data contoh, lihat [Mencoba dengan data contoh](#mencoba-dengan-data-contoh).
 
@@ -315,11 +315,11 @@ Widget membaca frame animasi dari `assets/sprites/<kondisi>_<n>.png`, misalnya `
 - Kondisi yang belum punya file memakai gambar sementara, jadi sebagian sprite boleh menyusul
 - Sprite baru terbaca saat widget dibuka ulang
 
-Sprite `senang`, `waspada`, `tidur`, dan `lompat` yang ada sekarang **sementara**: digambar oleh [`tools/buat_sprite_sementara.py`](tools/buat_sprite_sementara.py) dari bentuk sederhana, tanpa aset luar, dan belum menggantikan pixel art asli (#71 sampai #73, dan #40 untuk lompat). Lisensinya mengikuti sprite Coco di [assets/LICENSE-ASSETS.md](assets/LICENSE-ASSETS.md). Membuat ulang, dari akar repo:
+Gambar Coco yang ada sekarang dibuat dengan AI (Google Gemini) atas permintaan Samuel, bukan digambar tangan. Lembar aslinya ada di [`tools/sumber/coco_gemini.png`](tools/sumber/coco_gemini.png). Skrip [`tools/potong_sprite.py`](tools/potong_sprite.py) memotong lembar itu per pose, membuang latarnya, mengecilkannya ke 64×64, dan membuat frame geraknya. Pixel art gambar tangan tetap terbuka di #71 sampai #73 (dan #40 untuk lompat). Ketentuan pemakaiannya ada di [assets/LICENSE-ASSETS.md](assets/LICENSE-ASSETS.md). Membuat ulang, dari akar repo:
 
 ```bat
 pip install -r requirements-tools.txt
-python tools/buat_sprite_sementara.py
+python tools/potong_sprite.py
 ```
 
 Aturan lengkap, palet warna, langkah menggambar di Piskel, dan cara mencobanya ada di [`docs/sprite.md`](docs/sprite.md).
@@ -365,7 +365,8 @@ scripts/
   badge_cakupan.py membuat badge cakupan tes (dipakai CI)
   catatan_rilis.py menyusun catatan GitHub Release dari CHANGELOG (dipakai CI)
 tools/
-  buat_sprite_sementara.py membuat sprite sementara Coco (butuh Pillow)
+  potong_sprite.py    memotong gambar AI Coco menjadi sprite 64×64 (butuh Pillow)
+  sumber/             lembar gambar asli dari Gemini
 tests/         pytest, database di memori, widget diuji tanpa layar
 docs/
   erd.md             skema 3 tabel (Mermaid) dan view
