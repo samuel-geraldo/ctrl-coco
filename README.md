@@ -34,14 +34,16 @@ Proyek ini sekaligus latihan membangun aplikasi kecil secara utuh dan rapi: desa
 
 <table>
   <tr>
-    <td align="center"><img src="docs/gambar/widget_senang.png" alt="Coco senang: log hari ini lengkap" width="214"></td>
-    <td align="center"><img src="docs/gambar/widget_waspada.png" alt="Coco waspada: ada task dengan deadline kurang dari 24 jam" width="214"></td>
-    <td align="center"><img src="docs/gambar/widget_tidur.png" alt="Coco tidur: belum ada log hari ini" width="214"></td>
+    <td width="25%" align="center" valign="bottom"><img src="docs/gambar/widget_tidur.png" alt="Coco tidur: belum ada log hari ini" width="170"></td>
+    <td width="25%" align="center" valign="bottom"><img src="docs/gambar/widget_senang.png" alt="Coco senang: log hari ini lengkap" width="170"></td>
+    <td width="25%" align="center" valign="bottom"><img src="docs/gambar/widget_waspada.png" alt="Coco waspada: ada task dengan deadline kurang dari 24 jam" width="170"></td>
+    <td width="25%" align="center" valign="bottom"><img src="docs/gambar/widget_lompat.png" alt="Coco lompat: merayakan streak 7 hari" width="170"></td>
   </tr>
   <tr>
-    <td align="center"><b>Senang</b></td>
-    <td align="center"><b>Waspada</b></td>
-    <td align="center"><b>Tidur</b></td>
+    <td width="25%" align="center" valign="top"><b>Tidur</b><br>Log hari ini belum lengkap</td>
+    <td width="25%" align="center" valign="top"><b>Senang</b><br>Claude Code dan GitHub tercatat</td>
+    <td width="25%" align="center" valign="top"><b>Waspada</b><br>Deadline kurang dari 24 jam atau lewat</td>
+    <td width="25%" align="center" valign="top"><b>Lompat</b><br>Merayakan log, task selesai, atau tonggak streak</td>
   </tr>
 </table>
 
@@ -261,7 +263,7 @@ python scripts/seed_demo.py
 python scripts/tangkapan_layar.py
 ```
 
-Skrip berjalan tanpa layar dan menulis lima PNG ke `docs/gambar/`: `widget_senang.png`, `widget_waspada.png`, `widget_tidur.png`, `ringkasan.png`, dan `tinjauan.png` (dipakai di [studi kasus](docs/studi-kasus.md)). Ketiga kondisi Coco dibuat dari database sementara dengan waktu tetap. Jendela Ringkasan dan Tinjauan mingguan dibaca dari `demo.db`, dan isinya mengikuti tanggal hari ini, jadi hapus `demo.db` lalu jalankan `seed_demo.py` lagi bila gambarnya sudah lama. Skrip menolak database harian.
+Skrip berjalan tanpa layar dan menulis enam PNG ke `docs/gambar/`: `widget_senang.png`, `widget_waspada.png`, `widget_tidur.png`, `widget_lompat.png`, `ringkasan.png`, dan `tinjauan.png` (dipakai di [studi kasus](docs/studi-kasus.md)). Keempat ekspresi Coco dibuat dari database sementara dengan waktu tetap. Jendela Ringkasan dan Tinjauan mingguan dibaca dari `demo.db`, dan isinya mengikuti tanggal hari ini, jadi hapus `demo.db` lalu jalankan `seed_demo.py` lagi bila gambarnya sudah lama. Skrip menolak database harian.
 
 ### Cek kode (lint)
 
