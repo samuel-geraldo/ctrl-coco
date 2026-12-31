@@ -32,6 +32,10 @@ Proyek ini sekaligus latihan membangun aplikasi kecil secara utuh dan rapi: desa
 - Form muncul di samping Coco, jadi Coco tetap terlihat
 - Data dibaca ulang otomatis setiap 60 detik dan tersimpan lokal di SQLite
 
+<p align="center">
+  <img src="docs/gambar/coco_animasi.gif" alt="Animasi Coco: tidur, senang, waspada, dan melompat" width="560">
+</p>
+
 <table>
   <tr>
     <td width="25%" align="center" valign="bottom"><img src="docs/gambar/widget_tidur.png" alt="Coco tidur: belum ada log hari ini" width="170"></td>
@@ -98,6 +102,8 @@ Klik **Simpan**. Jika ada isian yang salah, pesannya muncul di form dengan warna
 Saat deadline task terdekat tinggal 60 menit atau kurang, CtrlCoco mengirim notifikasi Windows di pojok kanan bawah, misalnya *Laporan praktikum: deadline 45 menit lagi.* Notifikasi tetap terlihat walau Coco tertutup jendela lain. Setiap task hanya diingatkan sekali; bila deadline-nya diubah lewat **Ubah task…**, task itu bisa diingatkan lagi. Selama CtrlCoco berjalan, ikonnya ada di area notifikasi taskbar. Klik ikon itu untuk memunculkan Coco di depan jendela lain, atau klik kanan untuk memilih **Tampilkan Coco** atau **Keluar**.
 
 ### Mengubah atau menghapus task
+
+<img src="docs/gambar/form_ubah_task.png" alt="Form Ubah task: pilih task, lalu ubah area, judul, atau deadline, atau hapus task" width="450" align="right">
 
 Salah ketik judul, salah area, atau deadline berubah? Klik kanan widget lalu pilih **Ubah task…**. Pilih task di bagian atas form (hanya task yang belum selesai, deadline paling awal di atas). Isian area, judul, dan deadline langsung terisi dengan isi task itu, dan aturannya sama dengan form tambah task. Klik **Simpan** untuk menyimpan perubahan.
 
@@ -263,7 +269,14 @@ python scripts/seed_demo.py
 python scripts/tangkapan_layar.py
 ```
 
-Skrip berjalan tanpa layar dan menulis enam PNG ke `docs/gambar/`: `widget_senang.png`, `widget_waspada.png`, `widget_tidur.png`, `widget_lompat.png`, `ringkasan.png`, dan `tinjauan.png` (dipakai di [studi kasus](docs/studi-kasus.md)). Keempat ekspresi Coco dibuat dari database sementara dengan waktu tetap. Jendela Ringkasan dan Tinjauan mingguan dibaca dari `demo.db`, dan isinya mengikuti tanggal hari ini, jadi hapus `demo.db` lalu jalankan `seed_demo.py` lagi bila gambarnya sudah lama. Skrip menolak database harian.
+Skrip berjalan tanpa layar dan menulis tujuh PNG ke `docs/gambar/`: `widget_senang.png`, `widget_waspada.png`, `widget_tidur.png`, `widget_lompat.png`, `ringkasan.png`, `tinjauan.png` (dipakai di [studi kasus](docs/studi-kasus.md)), dan `form_ubah_task.png`. Keempat ekspresi Coco dibuat dari database sementara dengan waktu tetap. Jendela Ringkasan dan Tinjauan mingguan dibaca dari `demo.db`, dan isinya mengikuti tanggal hari ini, jadi hapus `demo.db` lalu jalankan `seed_demo.py` lagi bila gambarnya sudah lama. Skrip menolak database harian.
+
+GIF animasi Coco (`docs/gambar/coco_animasi.gif`) dibuat dari sprite di `assets/sprites/`, dengan Pillow dari `requirements-tools.txt`:
+
+```bat
+pip install -r requirements-tools.txt
+python tools/buat_gif.py
+```
 
 ### Cek kode (lint)
 
