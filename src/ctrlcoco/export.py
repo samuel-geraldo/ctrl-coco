@@ -6,7 +6,9 @@ from pathlib import Path
 NAMA_FILE_TASK = "task.csv"
 NAMA_FILE_LOG = "daily_log.csv"
 
-HEADER_TASK = ["area", "judul", "tenggat", "status", "dibuat", "selesai"]
+# Kolom baru selalu ditaruh paling akhir, supaya urutan kolom lama tidak bergeser.
+# "ulangi" (#173): kosong untuk task biasa, atau harian/mingguan/bulanan (#169).
+HEADER_TASK = ["area", "judul", "tenggat", "status", "dibuat", "selesai", "ulangi"]
 HEADER_LOG = ["tanggal", "claude_code", "github", "catatan"]
 
 _STATUS = {"todo": "belum", "done": "selesai"}
@@ -46,7 +48,7 @@ def ekspor_csv(conn: sqlite3.Connection, folder: Path) -> tuple[Path, Path]:
 
     baris_task = conn.execute(
         "SELECT area.name, task.title, task.deadline, task.status,"
-        " task.created_at, task.completed_at"
+        " task.created_at, task.completed_at, task.pengulangan"
         " FROM task JOIN area ON area.id = task.area_id ORDER BY task.id"
     ).fetchall()
     baris_log = conn.execute(
@@ -64,6 +66,7 @@ def ekspor_csv(conn: sqlite3.Connection, folder: Path) -> tuple[Path, Path]:
                 _STATUS.get(r[3], r[3]),
                 _teks(r[4]),
                 _teks(r[5]),
+                _teks(r[6]),
             ]
             for r in baris_task
         ],
