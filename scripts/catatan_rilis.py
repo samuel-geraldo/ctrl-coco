@@ -13,6 +13,8 @@ import sys
 from pathlib import Path
 
 CHANGELOG = Path(__file__).resolve().parents[1] / "CHANGELOG.md"
+# Gambar di halaman Release diambil dari isi repo pada tag yang dirilis.
+RAW = "https://raw.githubusercontent.com/samuel-geraldo/ctrl-coco"
 
 CARA_MEMASANG = """## Cara memasang
 
@@ -32,7 +34,8 @@ certutil -hashfile CtrlCoco.exe SHA256
 BATASAN = """## Batasan yang diketahui
 
 - Hanya untuk Windows.
-- Sprite Coco masih sementara (buatan skrip); pixel art asli menyusul.
+- Gambar Coco dibuat dengan AI (Google Gemini), bukan digambar tangan.
+- Notifikasi deadline hanya muncul selama CtrlCoco berjalan.
 - `.exe` tidak ditandatangani, jadi peringatan SmartScreen bisa muncul saat pertama dibuka.
 """
 
@@ -58,12 +61,30 @@ def bagian_changelog(changelog: str, tag: str) -> str:
     return isi
 
 
+def tautan_absolut(teks: str, tag: str) -> str:
+    """Ubah path gambar relatif (`docs/...`) menjadi URL berkas di repo pada `tag`.
+
+    CHANGELOG memakai path relatif supaya gambar tampil di GitHub dan di salinan lokal;
+    halaman Release tidak punya folder repo, jadi di sana path itu harus absolut.
+    Tautan biasa (bukan gambar) dan URL yang sudah absolut tidak diubah.
+    """
+    def absolut(path: str) -> str:
+        if re.match(r"[a-z]+://", path):
+            return path
+        return f"{RAW}/{tag}/{path.lstrip('./')}"
+
+    teks = re.sub(r'(<img\s[^>]*?src=")([^"]+)(")',
+                  lambda m: m.group(1) + absolut(m.group(2)) + m.group(3), teks)
+    return re.sub(r"(!\[[^\]]*\]\()([^)\s]+)(\))",
+                  lambda m: m.group(1) + absolut(m.group(2)) + m.group(3), teks)
+
+
 def buat_catatan(changelog: str, tag: str, sha256: str) -> str:
     if not re.fullmatch(r"[0-9a-fA-F]{64}", sha256):
         raise ValueError(f"{sha256!r} bukan SHA256 (64 huruf heksadesimal)")
     return "\n\n".join(
         [
-            bagian_changelog(changelog, tag),
+            tautan_absolut(bagian_changelog(changelog, tag), tag),
             CARA_MEMASANG.strip(),
             BATASAN.strip(),
             f"## SHA256\n\n`CtrlCoco.exe`: `{sha256.lower()}`",

@@ -6,6 +6,20 @@ Semua perubahan penting pada CtrlCoco dicatat di berkas ini. Formatnya mengikuti
 
 ## [0.1.0] - 2026-12-31
 
+Rilis pertama CtrlCoco: widget desktop bersama Coco untuk log harian, task, dan deadline.
+
+<p align="center">
+  <img src="docs/gambar/widget_tidur.png" alt="Coco tidur" width="150">
+  <img src="docs/gambar/widget_senang.png" alt="Coco senang" width="150">
+  <img src="docs/gambar/widget_waspada.png" alt="Coco waspada" width="150">
+  <img src="docs/gambar/widget_lompat.png" alt="Coco melompat merayakan" width="150">
+</p>
+
+<p align="center">
+  <img src="docs/gambar/ringkasan.png" alt="Jendela Ringkasan dari data contoh" width="360">
+  <img src="docs/gambar/tinjauan.png" alt="Jendela Tinjauan mingguan dari data contoh" width="300">
+</p>
+
 ### Added
 
 - Rancangan data (ERD) dan user story (#1, PR #2).
