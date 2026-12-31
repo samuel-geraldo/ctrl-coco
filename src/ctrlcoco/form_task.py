@@ -25,6 +25,13 @@ TEKS_TOMBOL_CEPAT = {
     "besok": "Besok 23:59",
     "minggu_depan": "Minggu depan",
 }
+# Pilihan "Ulangi" (#169): teks di form dan nilai yang disimpan di task.pengulangan.
+PILIHAN_ULANGI = (
+    ("Tidak", None),
+    ("Setiap hari", "harian"),
+    ("Setiap minggu", "mingguan"),
+    ("Setiap bulan", "bulanan"),
+)
 
 
 class FormTambahTask(FormDasar):
@@ -79,6 +86,11 @@ class FormTambahTask(FormDasar):
         kolom_deadline.addWidget(self.deadline_edit)
         kolom_deadline.addLayout(baris_cepat)
 
+        # Task berulang wajib punya deadline; aturannya dijaga data.py, pesannya tampil di form.
+        self.ulangi_combo = QComboBox()
+        for teks, nilai in PILIHAN_ULANGI:
+            self.ulangi_combo.addItem(teks, nilai)
+
         tombol = self._buat_tombol("Simpan")
         self.tombol_simpan = self.tombol_utama
         self.tombol_simpan.setDefault(True)  # Enter = Simpan
@@ -88,6 +100,7 @@ class FormTambahTask(FormDasar):
         isian.addRow("Area", self.area_combo)
         isian.addRow("Judul", self.judul_edit)
         isian.addRow("Deadline", kolom_deadline)
+        isian.addRow("Ulangi", self.ulangi_combo)
 
         layout = QVBoxLayout(self)
         layout.addLayout(isian)
@@ -122,6 +135,7 @@ class FormTambahTask(FormDasar):
                 self.area_combo.currentText(),
                 self.judul_edit.text(),
                 self._teks_deadline(),
+                pengulangan=self.ulangi_combo.currentData(),
             )
         except ValueError as e:  # aturan dari data.py: nama kosong, format deadline, dll.
             self._tampilkan_error(str(e))

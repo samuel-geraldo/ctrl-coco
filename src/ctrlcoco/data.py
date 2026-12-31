@@ -1,5 +1,8 @@
+import calendar
 import sqlite3
-from datetime import datetime
+from datetime import datetime, timedelta
+
+from ctrlcoco.db import PENGULANGAN
 
 DATE_FORMAT = "%Y-%m-%d"
 TIME_FORMAT = "%Y-%m-%d %H:%M"
@@ -32,6 +35,48 @@ def _wajib_isi(teks: str | None, pesan: str) -> str:
     if teks is None or not teks.strip():
         raise ValueError(pesan)
     return teks.strip()
+
+
+def _cek_pengulangan(pengulangan: str | None, deadline: str | None) -> None:
+    """Pengulangan harus dikenal, dan task berulang wajib punya deadline."""
+    if pengulangan is None:
+        return
+    if pengulangan not in PENGULANGAN:
+        raise ValueError(
+            f"Pengulangan harus salah satu dari {', '.join(PENGULANGAN)}: {pengulangan!r}"
+        )
+    if deadline is None:
+        raise ValueError("Task berulang wajib punya deadline")
+
+
+def _tambah_bulan(waktu: datetime, bulan: int) -> datetime:
+    """Maju sejumlah bulan dengan tanggal yang sama, atau hari terakhir bulan itu."""
+    indeks = waktu.month - 1 + bulan
+    tahun, bulan_baru = waktu.year + indeks // 12, indeks % 12 + 1
+    hari = min(waktu.day, calendar.monthrange(tahun, bulan_baru)[1])
+    return waktu.replace(year=tahun, month=bulan_baru, day=hari)
+
+
+def deadline_berikutnya(deadline: str, pengulangan: str, sekarang: datetime) -> str:
+    """Deadline task berulang berikutnya: maju 1 hari, 7 hari, atau 1 bulan, minimal sekali,
+    dan terus maju sampai lewat dari `sekarang` (task yang telat tidak menumpuk).
+
+    Bulanan dihitung dari deadline asal, jadi 31 Jan -> 28 Feb -> 31 Mar, bukan 28 Mar.
+    """
+    if pengulangan not in PENGULANGAN:
+        raise ValueError(
+            f"Pengulangan harus salah satu dari {', '.join(PENGULANGAN)}: {pengulangan!r}"
+        )
+    asal = datetime.strptime(deadline, TIME_FORMAT)
+    langkah = 1
+    while True:
+        if pengulangan == "bulanan":
+            berikut = _tambah_bulan(asal, langkah)
+        else:
+            berikut = asal + timedelta(days=langkah * (1 if pengulangan == "harian" else 7))
+        if berikut > sekarang:
+            return berikut.strftime(TIME_FORMAT)
+        langkah += 1
 
 
 # --- area ---
@@ -76,13 +121,15 @@ def add_task(
     title: str,
     deadline: str | None = None,
     now: datetime | None = None,
+    pengulangan: str | None = None,
 ) -> int:
     """Tambah task ke sebuah area. deadline opsional, format 'YYYY-MM-DD HH:MM'.
 
-    Spasi di awal dan akhir judul dibuang sebelum disimpan.
+    Spasi di awal dan akhir judul dibuang sebelum disimpan. pengulangan: None (task
+    biasa), 'harian', 'mingguan', atau 'bulanan'; task berulang wajib punya deadline.
     """
     with conn:
-        return _sisipkan_task(conn, area_id, title, deadline, now)
+        return _sisipkan_task(conn, area_id, title, deadline, now, pengulangan)
 
 
 def _sisipkan_task(
@@ -91,15 +138,19 @@ def _sisipkan_task(
     title: str,
     deadline: str | None,
     now: datetime | None,
+    pengulangan: str | None = None,
+    dari_task_id: int | None = None,
 ) -> int:
     """Validasi dan INSERT task TANPA commit; pemanggil yang memegang `with conn:`."""
     title = _wajib_isi(title, "Judul task wajib diisi")
     if deadline is not None:
         _check_format(deadline, TIME_FORMAT, "deadline", "YYYY-MM-DD HH:MM")
+    _cek_pengulangan(pengulangan, deadline)
     try:
         cur = conn.execute(
-            "INSERT INTO task (area_id, title, deadline, created_at) VALUES (?, ?, ?, ?)",
-            (area_id, title, deadline, _now_text(now)),
+            "INSERT INTO task (area_id, title, deadline, created_at, pengulangan, dari_task_id)"
+            " VALUES (?, ?, ?, ?, ?, ?)",
+            (area_id, title, deadline, _now_text(now), pengulangan, dari_task_id),
         )
     except sqlite3.IntegrityError as e:
         # Hanya pelanggaran foreign key yang berarti "area tidak ada". Penyebab lain
@@ -116,6 +167,7 @@ def simpan_task_baru(
     judul: str,
     teks_deadline: str | None,
     now: datetime | None = None,
+    pengulangan: str | None = None,
 ) -> int:
     """Simpan isian form tambah task: area (lama atau baru) dan task, sekaligus.
 
@@ -123,6 +175,7 @@ def simpan_task_baru(
       itu; selain itu area baru dibuat.
     - teks_deadline kosong atau hanya spasi berarti tanpa deadline (None); spasi di
       awal dan akhirnya dibuang.
+    - pengulangan: lihat add_task.
     - Semua atau tidak sama sekali: jika task gagal disimpan, area baru ikut dibatalkan.
 
     Mengembalikan id task baru.
@@ -135,7 +188,7 @@ def simpan_task_baru(
         # Kolom name ber-COLLATE NOCASE: "kuliah" menemukan "Kuliah", sama seperti UNIQUE.
         ada = conn.execute("SELECT id FROM area WHERE name = ?", (nama_area,)).fetchone()
         area_id = ada[0] if ada else _sisipkan_area(conn, nama_area)
-        return _sisipkan_task(conn, area_id, judul, deadline or None, now)
+        return _sisipkan_task(conn, area_id, judul, deadline or None, now, pengulangan)
 
 
 def _pastikan_todo(conn: sqlite3.Connection, task_id: int) -> None:
@@ -153,26 +206,32 @@ def ubah_task(
     teks_area: str,
     judul: str,
     teks_deadline: str | None,
+    pengulangan: str | None = None,
 ) -> None:
-    """Ubah area, judul, dan deadline task 'todo'. Aturannya sama dengan simpan_task_baru.
+    """Ubah area, judul, deadline, dan pengulangan task 'todo'.
+
+    Aturannya sama dengan simpan_task_baru.
 
     Area lama dipakai bila namanya sama tanpa beda huruf besar-kecil, selain itu area
     baru dibuat. Deadline kosong berarti tanpa deadline. Semua atau tidak sama sekali:
     bila task tidak ditemukan atau isian salah, area baru ikut dibatalkan.
-    status, created_at, dan completed_at tidak berubah.
+    status, created_at, dan completed_at tidak berubah. pengulangan None berarti task
+    biasa; task berulang wajib punya deadline.
     """
     nama_area = _wajib_isi(teks_area, "Nama area wajib diisi")
     judul = _wajib_isi(judul, "Judul task wajib diisi")
     deadline = (teks_deadline or "").strip() or None
     if deadline is not None:
         _check_format(deadline, TIME_FORMAT, "deadline", "YYYY-MM-DD HH:MM")
+    _cek_pengulangan(pengulangan, deadline)
     with conn:
         _pastikan_todo(conn, task_id)
         ada = conn.execute("SELECT id FROM area WHERE name = ?", (nama_area,)).fetchone()
         area_id = ada[0] if ada else _sisipkan_area(conn, nama_area)
         conn.execute(
-            "UPDATE task SET area_id = ?, title = ?, deadline = ? WHERE id = ?",
-            (area_id, judul, deadline, task_id),
+            "UPDATE task SET area_id = ?, title = ?, deadline = ?, pengulangan = ?"
+            " WHERE id = ?",
+            (area_id, judul, deadline, pengulangan, task_id),
         )
 
 
@@ -199,14 +258,14 @@ def get_nearest_task(conn: sqlite3.Connection) -> sqlite3.Row | None:
 
 
 def list_todo_untuk_selesai(conn: sqlite3.Connection) -> list[sqlite3.Row]:
-    """Task 'todo' beserta nama areanya (kolom id, title, area, deadline).
+    """Task 'todo' beserta nama areanya (kolom id, title, area, deadline, pengulangan).
 
     Urutan: deadline paling awal dulu, task tanpa deadline paling bawah, lalu menurut id.
     """
     # `deadline IS NULL` bernilai 0 untuk task berdeadline dan 1 untuk yang tidak, jadi
     # task tanpa deadline turun ke bawah (tanpa ini SQLite menaruh NULL paling atas).
     return conn.execute(
-        "SELECT task.id, task.title, area.name AS area, task.deadline"
+        "SELECT task.id, task.title, area.name AS area, task.deadline, task.pengulangan"
         " FROM task JOIN area ON area.id = task.area_id"
         " WHERE task.status = ?"
         " ORDER BY task.deadline IS NULL, task.deadline, task.id",
@@ -215,16 +274,36 @@ def list_todo_untuk_selesai(conn: sqlite3.Connection) -> list[sqlite3.Row]:
 
 
 def complete_task(conn: sqlite3.Connection, task_id: int, now: datetime | None = None) -> None:
-    """Tandai task selesai dan isi completed_at. Task yang sudah done dibiarkan."""
+    """Tandai task selesai dan isi completed_at. Task yang sudah done dibiarkan.
+
+    Task berulang: dalam transaksi yang sama, task berikutnya dibuat dengan area, judul,
+    dan pengulangan yang sama, dan deadline dari deadline_berikutnya.
+    """
+    sekarang = now or datetime.now()
     with conn:
         cur = conn.execute(
             "UPDATE task SET status = 'done', completed_at = ? WHERE id = ? AND status = 'todo'",
-            (_now_text(now), task_id),
+            (_now_text(sekarang), task_id),
         )
         if cur.rowcount == 0:
             exists = conn.execute("SELECT 1 FROM task WHERE id = ?", (task_id,)).fetchone()
             if not exists:
                 raise ValueError(f"Task tidak ditemukan: {task_id}")
+            return
+        t = conn.execute(
+            "SELECT area_id, title, deadline, pengulangan FROM task WHERE id = ?", (task_id,)
+        ).fetchone()
+        if t["pengulangan"] is None or t["deadline"] is None:
+            return
+        _sisipkan_task(
+            conn,
+            t["area_id"],
+            t["title"],
+            deadline_berikutnya(t["deadline"], t["pengulangan"], sekarang),
+            sekarang,
+            t["pengulangan"],
+            dari_task_id=task_id,
+        )
 
 
 def list_done_untuk_dibatalkan(conn: sqlite3.Connection) -> list[sqlite3.Row]:
@@ -242,13 +321,21 @@ def list_done_untuk_dibatalkan(conn: sqlite3.Connection) -> list[sqlite3.Row]:
 
 
 def batalkan_selesai(conn: sqlite3.Connection, task_id: int) -> None:
-    """Kembalikan task 'done' ke 'todo' dan kosongkan completed_at. Task todo dibiarkan."""
+    """Kembalikan task 'done' ke 'todo' dan kosongkan completed_at. Task todo dibiarkan.
+
+    Task berulang: task berikutnya yang dibuat saat ditandai selesai ikut dihapus, selama
+    belum selesai. Yang sudah selesai tetap disimpan sebagai riwayat.
+    """
     with conn:
         cur = conn.execute(
             "UPDATE task SET status = 'todo', completed_at = NULL"
             " WHERE id = ? AND status = 'done'",
             (task_id,),
         )
+        if cur.rowcount == 1:
+            conn.execute(
+                "DELETE FROM task WHERE dari_task_id = ? AND status = 'todo'", (task_id,)
+            )
         if cur.rowcount == 0:
             exists = conn.execute("SELECT 1 FROM task WHERE id = ?", (task_id,)).fetchone()
             if not exists:

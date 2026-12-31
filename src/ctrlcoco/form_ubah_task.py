@@ -18,11 +18,12 @@ from PySide6.QtWidgets import (
 )
 
 from ctrlcoco.data import TIME_FORMAT, hapus_task, list_todo_untuk_selesai, ubah_task
-from ctrlcoco.form_task import FormTambahTask
+from ctrlcoco.form_task import PILIHAN_ULANGI, FormTambahTask
 
 TEKS_KOSONG = "Tidak ada task yang bisa diubah"
 # Data tiap baris pilihan selain id (Qt.UserRole): isi lama untuk mengisi form.
 _PERAN_ISI = Qt.UserRole + 1
+_TEKS_ULANGI = {nilai: teks for teks, nilai in PILIHAN_ULANGI}
 
 
 class FormUbahTask(FormTambahTask):
@@ -76,9 +77,14 @@ class FormUbahTask(FormTambahTask):
         self.pilih_combo.blockSignals(True)
         for t in tasks:
             deadline = t["deadline"] or "tanpa deadline"
-            self.pilih_combo.addItem(f"{t['title']} · {t['area']} · {deadline}", t["id"])
+            teks = f"{t['title']} · {t['area']} · {deadline}"
+            if t["pengulangan"] is not None:
+                teks += f" · {_TEKS_ULANGI[t['pengulangan']].lower()}"
+            self.pilih_combo.addItem(teks, t["id"])
             self.pilih_combo.setItemData(
-                self.pilih_combo.count() - 1, (t["area"], t["title"], t["deadline"]), _PERAN_ISI
+                self.pilih_combo.count() - 1,
+                (t["area"], t["title"], t["deadline"], t["pengulangan"]),
+                _PERAN_ISI,
             )
         self.pilih_combo.blockSignals(False)
 
@@ -94,12 +100,13 @@ class FormUbahTask(FormTambahTask):
         self.tombol_hapus.setEnabled(aktif)
 
     def _isi_dari_pilihan(self) -> None:
-        """Salin isi task terpilih ke isian area, judul, dan deadline."""
+        """Salin isi task terpilih ke isian area, judul, deadline, dan pengulangan."""
         isi = self.pilih_combo.currentData(_PERAN_ISI)
         if isi is None:
             return
-        area, judul, deadline = isi
+        area, judul, deadline, pengulangan = isi
         self.area_combo.setCurrentText(area)
+        self.ulangi_combo.setCurrentIndex(self.ulangi_combo.findData(pengulangan))
         self.judul_edit.setText(judul)
         if deadline is None:
             self.tanpa_deadline_check.setChecked(True)
@@ -137,6 +144,7 @@ class FormUbahTask(FormTambahTask):
                 self.area_combo.currentText(),
                 self.judul_edit.text(),
                 self._teks_deadline(),
+                self.ulangi_combo.currentData(),
             )
         except (ValueError, sqlite3.Error) as e:
             self._gagal(e)
@@ -148,7 +156,7 @@ class FormUbahTask(FormTambahTask):
         task_id = self._task_terpilih()
         if task_id is None:
             return
-        _, judul, _ = self.pilih_combo.currentData(_PERAN_ISI)
+        judul = self.pilih_combo.currentData(_PERAN_ISI)[1]
         jawaban = QMessageBox.question(
             self,
             "Hapus task",
