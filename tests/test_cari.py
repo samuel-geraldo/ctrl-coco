@@ -3,9 +3,9 @@ from datetime import datetime
 
 import pytest
 import shiboken6
-from ctrlcoco.jendela_cari import JendelaCari, teks_hasil
 
 from ctrlcoco import data
+from ctrlcoco.jendela_cari import JendelaCari, teks_hasil
 
 NOW = datetime(2026, 3, 10, 9, 30)
 

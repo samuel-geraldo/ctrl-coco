@@ -51,6 +51,7 @@ def test_menghasilkan_png_tidak_kosong_untuk_widget_ringkasan_dan_tinjauan(app, 
         "ringkasan.png",
         "tinjauan.png",
         "form_ubah_task.png",
+        "cari.png",
     ]
     for path in hasil:
         assert path.parent == folder
@@ -138,3 +139,13 @@ def test_form_ubah_task_dirender_dari_demo_db_dengan_task_terpilih(app, demo_db)
         assert form.judul_edit.text() != ""
     finally:
         form.deleteLater()
+
+
+def test_jendela_cari_dirender_dari_demo_db_dengan_hasil(app, demo_db):
+    # #171: jendela Cari berisi hasil untuk kata contoh dari data demo.
+    jendela = tangkapan_layar.buat_jendela_cari(demo_db)
+    try:
+        assert jendela.kata_edit.text() == tangkapan_layar.KATA_CARI
+        assert jendela.hasil_list.count() > 0
+    finally:
+        jendela.deleteLater()

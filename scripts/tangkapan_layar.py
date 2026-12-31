@@ -11,11 +11,12 @@ Yang dihasilkan:
     ringkasan.png                                             jendela Ringkasan
     tinjauan.png                                              jendela Tinjauan mingguan
     form_ubah_task.png                                        form Ubah task
+    cari.png                                                  jendela Cari
 
 Tiap kondisi Coco dirender dari database sementara kecil dengan waktu tetap, jadi
 kondisinya ditentukan get_mood yang sungguhan, bukan diatur langsung. Jendela Ringkasan,
-Tinjauan mingguan, dan form Ubah task dirender dari demo.db. Database harian tidak pernah
-dibaca: path itu ditolak.
+Tinjauan mingguan, form Ubah task, dan jendela Cari dirender dari demo.db. Database
+harian tidak pernah dibaca: path itu ditolak.
 """
 import argparse
 import os
@@ -30,6 +31,7 @@ from PySide6.QtWidgets import QApplication  # noqa: E402
 
 from ctrlcoco import data, db  # noqa: E402
 from ctrlcoco.form_ubah_task import FormUbahTask  # noqa: E402
+from ctrlcoco.jendela_cari import JendelaCari  # noqa: E402
 from ctrlcoco.mood import MOODS, get_mood  # noqa: E402
 from ctrlcoco.pesan import pesan_perayaan  # noqa: E402
 from ctrlcoco.ringkasan import JendelaRingkasan  # noqa: E402
@@ -38,6 +40,8 @@ from ctrlcoco.widget import DURASI_PERAYAAN_MS, CocoWidget  # noqa: E402
 
 # Waktu tetap untuk ketiga kondisi, supaya gambar yang sama bisa dibuat ulang kapan saja.
 WAKTU_TETAP = datetime(2026, 11, 14, 9, 0)
+# Kata contoh untuk gambar jendela Cari; ada di judul task demo.
+KATA_CARI = "laporan"
 # Jam tetap untuk Tinjauan mingguan: tengah hari, jadi task berdeadline hari ini belum terlambat.
 JAM_TINJAUAN = time(12, 0)
 # Tonggak streak yang dirayakan Coco di gambar lompat.
@@ -174,6 +178,26 @@ def render_form_ubah_task(db_path: Path, folder: Path) -> Path:
     return tujuan
 
 
+def buat_jendela_cari(db_path: Path) -> JendelaCari:
+    """Jendela Cari dari demo.db dengan KATA_CARI; hasil dibaca sekali saat kata diisi."""
+    conn = db.connect(db_path)
+    try:
+        jendela = JendelaCari(conn)
+        jendela.kata_edit.setText(KATA_CARI)
+    finally:
+        conn.close()
+    jendela.resize(520, 170)  # cukup untuk beberapa hasil, tanpa ruang kosong besar
+    return jendela
+
+
+def render_cari(db_path: Path, folder: Path) -> Path:
+    jendela = buat_jendela_cari(db_path)
+    tujuan = folder / "cari.png"
+    simpan(jendela, tujuan)
+    jendela.deleteLater()
+    return tujuan
+
+
 def render_semua(db_path: Path, folder: Path, today: date) -> list[Path]:
     # QApplication dibuat lebih dulu; bila sudah ada (misalnya saat tes), pakai yang itu.
     app = QApplication.instance() or QApplication(sys.argv[:1])
@@ -183,6 +207,7 @@ def render_semua(db_path: Path, folder: Path, today: date) -> list[Path]:
     hasil.append(render_ringkasan(db_path, folder, today))
     hasil.append(render_tinjauan(db_path, folder, today))
     hasil.append(render_form_ubah_task(db_path, folder))
+    hasil.append(render_cari(db_path, folder))
     app.processEvents()
     return hasil
 

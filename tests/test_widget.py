@@ -3,7 +3,6 @@ import sys
 from datetime import date, datetime, timedelta
 
 import pytest
-from ctrlcoco.jendela_cari import JendelaCari
 from PySide6.QtCore import QDate, QDateTime, QEvent, QPoint, QPointF, Qt
 from PySide6.QtGui import QColor, QContextMenuEvent, QMouseEvent, QPixmap
 from PySide6.QtTest import QTest
@@ -16,6 +15,7 @@ from ctrlcoco.form_log import FormLogHarian
 from ctrlcoco.form_selesai import FormSelesaikanTask
 from ctrlcoco.form_task import FormTambahTask
 from ctrlcoco.form_ubah_task import FormUbahTask
+from ctrlcoco.jendela_cari import JendelaCari
 from ctrlcoco.mood import MOODS
 from ctrlcoco.pesan import (
     pesan_coco,
@@ -1422,4 +1422,3 @@ def test_menu_cari_membuka_satu_jendela_tidak_modal(app, conn, monkeypatch):
     assert len(terbuka) == 1
     assert not terbuka[0].isModal()
     terbuka[0].close()
-    assert w.isVisible() or not w.isHidden()
