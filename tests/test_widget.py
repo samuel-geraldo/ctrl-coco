@@ -569,7 +569,7 @@ def test_menu_klik_kanan_berurutan(app, conn, monkeypatch):
     assert [("---" if a.isSeparator() else a.text()) for a in aksi] == [
         "Log hari ini…", "Tambah task…", "Ubah task…", "Selesaikan task…",
         "Batalkan selesai…", "Cari…", "Ringkasan…", "Tinjauan mingguan…", "Ekspor CSV…",
-        "Jalan otomatis saat Windows menyala", "---", "Keluar",
+        "Coco jalan-jalan", "Jalan otomatis saat Windows menyala", "---", "Keluar",
     ]
 
 
