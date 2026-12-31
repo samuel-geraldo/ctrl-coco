@@ -514,12 +514,12 @@ def test_list_todo_untuk_selesai_urutan_deadline_lalu_tanpa_deadline(conn):
 
     hasil = [tuple(r) for r in data.list_todo_untuk_selesai(conn)]
     assert hasil == [
-        (4, "Paling awal", "Magang", "2026-03-11 23:59"),
-        (3, "Kembar B", "Kuliah", "2026-03-12 08:00"),   # deadline sama: menurut id
-        (5, "Kembar A", "Kuliah", "2026-03-12 08:00"),
-        (2, "Paling akhir", "Magang", "2026-03-20 10:00"),
-        (1, "Tanpa deadline 1", "Kuliah", None),          # tanpa deadline paling bawah
-        (6, "Tanpa deadline 2", "Magang", None),
+        (4, "Paling awal", "Magang", "2026-03-11 23:59", None),
+        (3, "Kembar B", "Kuliah", "2026-03-12 08:00", None),   # deadline sama: menurut id
+        (5, "Kembar A", "Kuliah", "2026-03-12 08:00", None),
+        (2, "Paling akhir", "Magang", "2026-03-20 10:00", None),
+        (1, "Tanpa deadline 1", "Kuliah", None, None),          # tanpa deadline paling bawah
+        (6, "Tanpa deadline 2", "Magang", None, None),
     ]
 
 
