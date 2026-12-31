@@ -52,6 +52,7 @@ Rilis pertama CtrlCoco: widget desktop bersama Coco untuk log harian, task, dan 
 - Menu ikon tray: klik untuk memunculkan Coco, klik kanan untuk **Tampilkan Coco** atau **Keluar** (#159, PR #160).
 - Task berulang setiap hari, minggu, atau bulan: menyelesaikannya langsung membuat task berikutnya (#169, PR #170).
 - Jendela **Cari…** untuk mencari judul task, nama area, dan catatan log harian (#171, PR #172).
+- Kolom `ulangi` di `task.csv` hasil ekspor, untuk task berulang (#173, PR #174).
 
 ### Changed
 
