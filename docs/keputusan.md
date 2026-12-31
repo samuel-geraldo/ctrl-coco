@@ -135,6 +135,7 @@ Modul `src/ctrlcoco/analytics.py` (tanpa Qt) menjadi dasar jendela Ringkasan. Se
 
 - **README hanya memuat hal penting (#181):** apa itu CtrlCoco, gambar, fitur utama, privasi, cara instal, tautan dokumentasi, status, dan lisensi. Panduan tiap menu, lokasi data, dan FAQ ada di `panduan.md`; tes, build, rilis, sprite, dan struktur proyek ada di `pengembangan.md`. Tes membatasi README paling banyak 150 baris supaya tidak membengkak lagi.
 - **Daftar centang peta jalan dihapus dari README (#181).** Yang sudah selesai tercatat di CHANGELOG dan rencana ada di milestone GitHub, jadi README tidak perlu diubah tiap kali satu fitur selesai.
+- **README menonjolkan sisi teknis (#183):** bagian "Sisi teknis" merangkum arsitektur, basis data, analitik, dan tes. Catatan data contoh dan asal gambar AI tidak ditulis di README; keterangannya tetap ada di `pengembangan.md`, `panduan.md`, dan `assets/LICENSE-ASSETS.md`.
 - Kalimat Privasi memuat "semua data lokal, tanpa akun dan jaringan" persis, karena itu kriteria #77 dan dijaga tes.
 - Tes `test_readme.py` menolak gambar yang berkas tujuannya belum ada. Tangkapan layar (#88) dan sprite asli (#71-#73) belum ada, jadi gambar itu baru ditambahkan bersama berkasnya, bukan lebih dulu.
 
