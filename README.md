@@ -73,7 +73,7 @@ Aturan lengkap dan alasannya ada di [`docs/keputusan.md`](docs/keputusan.md).
 
 ### Menu klik kanan
 
-Klik kiri lalu seret untuk menggeser widget; klik dua kali untuk mencatat log hari ini. Klik kanan untuk membuka menu: **Log hari ini…**, **Tambah task…**, **Ubah task…**, **Selesaikan task…**, **Batalkan selesai…**, **Ringkasan…**, **Tinjauan mingguan…**, **Ekspor CSV…**, **Jalan otomatis saat Windows menyala** (kotak centang), dan **Keluar** untuk menutup.
+Klik kiri lalu seret untuk menggeser widget; klik dua kali untuk mencatat log hari ini. Klik kanan untuk membuka menu: **Log hari ini…**, **Tambah task…**, **Ubah task…**, **Selesaikan task…**, **Batalkan selesai…**, **Cari…**, **Ringkasan…**, **Tinjauan mingguan…**, **Ekspor CSV…**, **Jalan otomatis saat Windows menyala** (kotak centang), dan **Keluar** untuk menutup.
 
 ### Mencatat log hari ini
 
@@ -126,6 +126,12 @@ Klik kanan widget lalu pilih **Selesaikan task…**. Form menampilkan semua task
 ### Membatalkan status selesai
 
 Salah menandai task? Klik kanan widget lalu pilih **Batalkan selesai…**. Form menampilkan task yang sudah selesai, yang terakhir diselesaikan di atas. Pilih satu lalu klik **Kembalikan**. Task itu kembali belum selesai, waktu selesainya dihapus, dan widget langsung diperbarui. Riwayat perubahan status tidak disimpan.
+
+### Mencari task dan catatan log
+
+<img src="docs/gambar/cari.png" alt="Jendela Cari dengan kata laporan dan dua hasil task dari data contoh" width="450">
+
+Lupa kapan mengerjakan sesuatu? Klik kanan widget lalu pilih **Cari…** dan ketik kata. Hasil langsung muncul tanpa menekan tombol. Yang dicari adalah judul task, nama area, dan catatan log harian, tanpa beda huruf besar-kecil. Tiap hasil menyebut jenisnya: task beserta area, status, dan deadline-nya, atau log beserta tanggalnya. Hasil terbaru ada di atas. Bila hasilnya lebih dari 100, yang tampil hanya 100 teratas, jadi perjelas kata pencariannya. Jendela Cari tidak menghalangi Coco, dan hanya ada satu yang terbuka.
 
 ### Tinjauan mingguan
 
@@ -279,7 +285,7 @@ python scripts/seed_demo.py
 python scripts/tangkapan_layar.py
 ```
 
-Skrip berjalan tanpa layar dan menulis tujuh PNG ke `docs/gambar/`: `widget_senang.png`, `widget_waspada.png`, `widget_tidur.png`, `widget_lompat.png`, `ringkasan.png`, `tinjauan.png` (dipakai di [studi kasus](docs/studi-kasus.md)), dan `form_ubah_task.png`. Keempat ekspresi Coco dibuat dari database sementara dengan waktu tetap. Jendela Ringkasan dan Tinjauan mingguan dibaca dari `demo.db`, dan isinya mengikuti tanggal hari ini, jadi hapus `demo.db` lalu jalankan `seed_demo.py` lagi bila gambarnya sudah lama. Skrip menolak database harian.
+Skrip berjalan tanpa layar dan menulis delapan PNG ke `docs/gambar/`: `widget_senang.png`, `widget_waspada.png`, `widget_tidur.png`, `widget_lompat.png`, `ringkasan.png`, `tinjauan.png` (dipakai di [studi kasus](docs/studi-kasus.md)), `form_ubah_task.png`, dan `cari.png`. Keempat ekspresi Coco dibuat dari database sementara dengan waktu tetap. Jendela Ringkasan dan Tinjauan mingguan dibaca dari `demo.db`, dan isinya mengikuti tanggal hari ini, jadi hapus `demo.db` lalu jalankan `seed_demo.py` lagi bila gambarnya sudah lama. Skrip menolak database harian.
 
 GIF animasi Coco (`docs/gambar/coco_animasi.gif`) dibuat dari sprite di `assets/sprites/`, dengan Pillow dari `requirements-tools.txt`:
 
@@ -368,6 +374,7 @@ src/ctrlcoco/
   form_dasar.py kelas dasar bersama untuk form
   form_task.py form tambah task (QDialog) yang dibuka dari menu klik kanan
   form_ubah_task.py form ubah dan hapus task (turunan form tambah task)
+  jendela_cari.py jendela pencarian task, area, dan catatan log
   deadline.py  deadline untuk tombol cepat (tanpa Qt)
   form_log.py  form log harian (pilih tanggal, centang Claude Code dan GitHub, catatan)
   form_selesai.py form untuk menandai task selesai

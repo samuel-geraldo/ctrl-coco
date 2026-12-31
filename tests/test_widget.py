@@ -15,6 +15,7 @@ from ctrlcoco.form_log import FormLogHarian
 from ctrlcoco.form_selesai import FormSelesaikanTask
 from ctrlcoco.form_task import FormTambahTask
 from ctrlcoco.form_ubah_task import FormUbahTask
+from ctrlcoco.jendela_cari import JendelaCari
 from ctrlcoco.mood import MOODS
 from ctrlcoco.pesan import (
     pesan_coco,
@@ -567,7 +568,7 @@ def test_menu_klik_kanan_berurutan(app, conn, monkeypatch):
     aksi = buka_menu(w, monkeypatch)
     assert [("---" if a.isSeparator() else a.text()) for a in aksi] == [
         "Log hari ini…", "Tambah task…", "Ubah task…", "Selesaikan task…",
-        "Batalkan selesai…", "Ringkasan…", "Tinjauan mingguan…", "Ekspor CSV…",
+        "Batalkan selesai…", "Cari…", "Ringkasan…", "Tinjauan mingguan…", "Ekspor CSV…",
         "Jalan otomatis saat Windows menyala", "---", "Keluar",
     ]
 
@@ -1409,3 +1410,15 @@ def test_klik_kanan_ikon_tray_tidak_memunculkan_coco(app, conn, dengan_tray):
     w.hide()
     w.tray.activated.emit(widget_module.QSystemTrayIcon.ActivationReason.Context)
     assert not w.isVisible()
+
+
+# --- Cari (#171) ---
+
+def test_menu_cari_membuka_satu_jendela_tidak_modal(app, conn, monkeypatch):
+    w = CocoWidget(conn)
+    picu_aksi(w, monkeypatch, "Cari…")
+    picu_aksi(w, monkeypatch, "Cari…")
+    terbuka = [j for j in w.findChildren(JendelaCari) if j.isVisible()]
+    assert len(terbuka) == 1
+    assert not terbuka[0].isModal()
+    terbuka[0].close()

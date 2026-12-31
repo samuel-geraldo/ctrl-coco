@@ -374,3 +374,44 @@ def set_daily_log(
 
 def get_daily_log(conn: sqlite3.Connection, log_date: str) -> sqlite3.Row | None:
     return conn.execute("SELECT * FROM daily_log WHERE log_date = ?", (log_date,)).fetchone()
+
+
+# --- pencarian ---
+
+BATAS_CARI = 100
+
+
+def _pola_like(kata: str) -> str:
+    """Pola LIKE yang mencari `kata` apa adanya: %, _, dan \\ tidak dianggap pola."""
+    aman = kata.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    return f"%{aman}%"
+
+
+def cari(conn: sqlite3.Connection, kata: str | None, batas: int = BATAS_CARI) -> list[sqlite3.Row]:
+    """Cari judul task, nama area, dan catatan log harian (#171), terbaru di atas.
+
+    Kolom hasil: jenis ('task' atau 'log'), waktu (deadline task, atau waktu dibuat bila
+    tanpa deadline; tanggal log), judul (judul task atau catatan log), area, status, dan
+    deadline (tiga kolom terakhir NULL untuk log). Tanpa beda huruf besar-kecil untuk A-Z.
+    Kata kosong atau hanya spasi: daftar kosong. Paling banyak `batas` hasil.
+    """
+    kata = (kata or "").strip()
+    if not kata:
+        return []
+    pola = _pola_like(kata)
+    return conn.execute(
+        """
+        SELECT 'task' AS jenis, COALESCE(task.deadline, task.created_at) AS waktu,
+               task.title AS judul, area.name AS area, task.status AS status,
+               task.deadline AS deadline
+        FROM task JOIN area ON area.id = task.area_id
+        WHERE task.title LIKE :pola ESCAPE '\\' OR area.name LIKE :pola ESCAPE '\\'
+        UNION ALL
+        SELECT 'log', log_date, note, NULL, NULL, NULL
+        FROM daily_log
+        WHERE note LIKE :pola ESCAPE '\\'
+        ORDER BY waktu DESC, jenis DESC
+        LIMIT :batas
+        """,
+        {"pola": pola, "batas": batas},
+    ).fetchall()

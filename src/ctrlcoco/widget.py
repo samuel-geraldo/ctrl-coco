@@ -24,6 +24,7 @@ from ctrlcoco.form_log import FormLogHarian
 from ctrlcoco.form_selesai import FormSelesaikanTask
 from ctrlcoco.form_task import FormTambahTask
 from ctrlcoco.form_ubah_task import FormUbahTask
+from ctrlcoco.jendela_cari import JendelaCari
 from ctrlcoco.klik import adalah_klik
 from ctrlcoco.mood import MOODS, get_mood
 from ctrlcoco.pengingat import Pengingat
@@ -345,6 +346,7 @@ class CocoWidget(QWidget):
         menu.addAction("Ubah task…", self.buka_form_ubah_task)
         menu.addAction("Selesaikan task…", self.buka_form_selesai)
         menu.addAction("Batalkan selesai…", self.buka_form_batalkan)
+        menu.addAction("Cari…", self.buka_cari)
         menu.addAction("Ringkasan…", self.buka_ringkasan)
         menu.addAction("Tinjauan mingguan…", self.buka_tinjauan)
         menu.addAction("Ekspor CSV…", self.buka_ekspor)
@@ -385,6 +387,9 @@ class CocoWidget(QWidget):
 
     def buka_form_batalkan(self) -> FormBatalkanSelesai:
         return self._buka_form(FormBatalkanSelesai(self.conn, self))
+
+    def buka_cari(self) -> JendelaCari:
+        return self._buka_jendela_tunggal(JendelaCari)
 
     def buka_ringkasan(self) -> JendelaRingkasan:
         return self._buka_jendela_tunggal(JendelaRingkasan)
