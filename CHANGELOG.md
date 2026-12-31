@@ -62,6 +62,7 @@ Rilis pertama CtrlCoco: widget desktop bersama Coco untuk log harian, task, dan 
 - Statistik task selesai dibaca lewat view `v_task_selesai`; skema database naik ke versi 3 (#83, PR #119).
 - Skema database naik ke versi 4 untuk task berulang, tanpa menyalin data lama (#169, PR #170).
 - README disusun ulang, dengan logo dan peta jalan per milestone (#32 dan #77, PR #33, #116, dan #120).
+- README diringkas ke hal penting; panduan pemakaian pindah ke `docs/panduan.md` dan urusan pengembang ke `docs/pengembangan.md` (#181, PR #182).
 
 ### Fixed
 
@@ -76,6 +77,9 @@ Rilis pertama CtrlCoco: widget desktop bersama Coco untuk log harian, task, dan 
 - Koneksi database ditutup saat aplikasi keluar dan di dalam tes (#127, PR #129).
 - Gelembung bicara Coco tidak lagi terpotong saat kalimatnya panjang (#141, PR #142).
 - CtrlCoco tetap bisa dibuka tanpa modul registri Windows (`winreg`); menu jalan otomatis cukup nonaktif (#150, PR #152).
+- Notifikasi deadline muncul untuk setiap task yang mendekati deadline, tidak hanya yang terdekat, jadi task lain yang telat tidak menghalanginya (#175, PR #178).
+- Task bulanan bertanggal 31 kembali ke tanggal 31 setelah melewati bulan pendek, bukan tertahan di 28 (#176, PR #179).
+- CtrlCoco tidak lagi macet tanpa pesan bila database dikunci program lain saat cadangan harian dibuat; pesan error muncul setelah 1 detik seperti semula (#177, PR #180).
 
 ### Removed
 
