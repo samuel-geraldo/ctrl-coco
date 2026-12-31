@@ -52,6 +52,7 @@ def test_workflow_rilis_bisa_menyusun_catatan_v010():
         "#161",  # Coco satu anjing di semua pose
         "#163",  # README empat ekspresi
         "#165",  # sprite dari gambar AI
+        "#169",  # task berulang
     ],
 )
 def test_perubahan_yang_sudah_di_main_tercatat_di_v010(issue):
