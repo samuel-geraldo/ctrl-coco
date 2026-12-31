@@ -1,4 +1,4 @@
-"""Penjaga CHANGELOG.md (#84): format Keep a Changelog, dua versi, dan tautan antarversi."""
+"""Penjaga CHANGELOG.md (#84): format Keep a Changelog, satu rilis v0.1.0, dan tautannya."""
 import importlib.util
 import re
 from pathlib import Path
@@ -23,44 +23,53 @@ def judul_versi():
     return re.findall(r"^## \[([^\]]+)\](?: - (\d{4}-\d{2}-\d{2}))?$", CHANGELOG, re.MULTILINE)
 
 
-def test_urutan_unreleased_lalu_versi_terbaru_dulu():
-    assert [v for v, _ in judul_versi()] == ["Unreleased", "0.2.0", "0.1.0"]
+def test_satu_rilis_v010_di_bawah_unreleased():
+    # Belum ada yang pernah dirilis, jadi semua yang ada di main masuk rilis pertama.
+    assert [v for v, _ in judul_versi()] == ["Unreleased", "0.1.0"]
 
 
-def test_tiap_versi_bertanggal_dan_unreleased_tanpa_tanggal():
+def test_v010_bertanggal_dan_unreleased_tanpa_tanggal():
     tanggal = dict(judul_versi())
     assert tanggal["Unreleased"] == ""
-    assert tanggal["0.1.0"] and tanggal["0.2.0"]
-    # Keputusan 16 Des 2026: kedua rilis di hari yang sama.
-    assert tanggal["0.1.0"] == tanggal["0.2.0"]
+    assert tanggal["0.1.0"]
 
 
-@pytest.mark.parametrize("tag", ["v0.1.0", "v0.2.0"])
-def test_workflow_rilis_bisa_menyusun_catatan_tiap_versi(tag):
-    isi = _catatan_rilis().bagian_changelog(CHANGELOG, tag)
+def test_workflow_rilis_bisa_menyusun_catatan_v010():
+    isi = _catatan_rilis().bagian_changelog(CHANGELOG, "v0.1.0")
     assert "### " in isi
 
 
-def test_isi_v020_jalan_otomatis_studi_kasus_dan_perbaikan_winreg():
-    isi = _catatan_rilis().bagian_changelog(CHANGELOG, "v0.2.0")
-    butir = re.findall(r"^- (.+)$", isi, re.MULTILINE)
-    assert len(butir) == 3
-    assert "jalan otomatis" in butir[0].lower()
-    assert "studi kasus" in butir[1].lower()
-    # Perbaikan #150 menyangkut kode jalan otomatis (#76), jadi masuk 0.2.0.
-    assert "#150" in butir[2] and "### Fixed" in isi
+@pytest.mark.parametrize(
+    "issue",
+    [
+        "#76",   # jalan otomatis
+        "#85",   # studi kasus
+        "#150",  # winreg
+        "#153",  # cadangan database
+        "#154",  # ubah dan hapus task
+        "#155",  # notifikasi deadline
+        "#159",  # menu ikon tray
+        "#161",  # Coco satu anjing di semua pose
+        "#163",  # README empat ekspresi
+        "#165",  # sprite dari gambar AI
+    ],
+)
+def test_perubahan_yang_sudah_di_main_tercatat_di_v010(issue):
+    isi = _catatan_rilis().bagian_changelog(CHANGELOG, "v0.1.0")
+    assert re.search(rf"{issue}\b", isi)
 
 
-def test_isi_v020_tidak_terulang_di_v010():
-    v010 = _catatan_rilis().bagian_changelog(CHANGELOG, "v0.1.0")
-    assert "#76" not in v010
-    assert "#85" not in v010
+def test_sprite_tidak_lagi_disebut_sementara():
+    # Sejak #165 gambar Coco dibuat dengan AI; skrip sprite sementara sudah dihapus.
+    isi = _catatan_rilis().bagian_changelog(CHANGELOG, "v0.1.0")
+    assert "pixel art asli menyusul" not in isi
+    assert "Gemini" in isi
 
 
-def test_tautan_perbandingan_antarversi_di_bawah():
-    assert f"[Unreleased]: {REPO_URL}/compare/v0.2.0...HEAD" in CHANGELOG
-    assert f"[0.2.0]: {REPO_URL}/compare/v0.1.0...v0.2.0" in CHANGELOG
+def test_tautan_versi_di_bawah():
+    assert f"[Unreleased]: {REPO_URL}/compare/v0.1.0...HEAD" in CHANGELOG
     assert f"[0.1.0]: {REPO_URL}/releases/tag/v0.1.0" in CHANGELOG
+    assert "[0.2.0]" not in CHANGELOG
 
 
 def test_tidak_lagi_menyebut_belum_ada_versi_dirilis():
