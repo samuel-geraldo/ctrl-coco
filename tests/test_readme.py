@@ -35,6 +35,7 @@ def test_readme_hanya_berisi_bagian_penting():
     # #181: rincian tiap menu dan urusan pengembang ada di docs/, bukan di README.
     assert judul_bagian() == [
         "Fitur",
+        "Sisi teknis",
         "Privasi",
         "Cara instal",
         "Dokumentasi",
@@ -49,6 +50,12 @@ def test_readme_hanya_berisi_bagian_penting():
 def test_readme_menautkan_dokumen_rincian(dokumen):
     assert f"]({dokumen})" in README
     assert (REPO / dokumen).is_file()
+
+
+@pytest.mark.parametrize("hal", ["PySide6", "SQLite", "user_version", "v_task_selesai", "pytest"])
+def test_sisi_teknis_menyebut_bagian_utama_program(hal):
+    # #183: pembaca portofolio melihat cara program dibangun langsung dari README.
+    assert hal in isi_bagian("Sisi teknis")
 
 
 def test_privasi_memuat_kalimat_wajib():
