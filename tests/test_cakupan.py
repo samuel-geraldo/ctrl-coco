@@ -20,9 +20,9 @@ def test_ci_menjalankan_pytest_dengan_cakupan():
     assert re.search(rf"^\s*- run: {re.escape(PERINTAH)}$", workflow, re.MULTILINE)
 
 
-def test_readme_memuat_cara_cek_cakupan_lokal():
+def test_dokumen_pengembangan_memuat_cara_cek_cakupan_lokal():
     bagian = re.search(
-        r"^## Cara build dan tes$(.*?)(?=^## )", baca("README.md"), re.MULTILINE | re.DOTALL
+        r"^## Cakupan tes$(.*?)(?=^## )", baca("docs/pengembangan.md"), re.MULTILINE | re.DOTALL
     )
     assert bagian
     assert f"python -m {PERINTAH}" in bagian.group(1)
