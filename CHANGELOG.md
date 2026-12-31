@@ -50,6 +50,7 @@ Rilis pertama CtrlCoco: widget desktop bersama Coco untuk log harian, task, dan 
 - Ubah dan hapus task yang belum selesai lewat menu **Ubah task…** (#154, PR #157).
 - Notifikasi Windows saat deadline task terdekat tinggal 60 menit, dengan ikon CtrlCoco di area notifikasi taskbar (#155, PR #158).
 - Menu ikon tray: klik untuk memunculkan Coco, klik kanan untuk **Tampilkan Coco** atau **Keluar** (#159, PR #160).
+- Task berulang setiap hari, minggu, atau bulan: menyelesaikannya langsung membuat task berikutnya (#169, PR #170).
 
 ### Changed
 
@@ -57,6 +58,7 @@ Rilis pertama CtrlCoco: widget desktop bersama Coco untuk log harian, task, dan 
 - Versi dependensi dikunci dan akhir baris diseragamkan lewat `.gitattributes` (#69, PR #96).
 - Ketiga form memakai satu kelas dasar (#57, PR #118).
 - Statistik task selesai dibaca lewat view `v_task_selesai`; skema database naik ke versi 3 (#83, PR #119).
+- Skema database naik ke versi 4 untuk task berulang, tanpa menyalin data lama (#169, PR #170).
 - README disusun ulang, dengan logo dan peta jalan per milestone (#32 dan #77, PR #33, #116, dan #120).
 
 ### Fixed
