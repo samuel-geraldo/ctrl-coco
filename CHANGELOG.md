@@ -53,6 +53,7 @@ Rilis pertama CtrlCoco: widget desktop bersama Coco untuk log harian, task, dan 
 - Task berulang setiap hari, minggu, atau bulan: menyelesaikannya langsung membuat task berikutnya (#169, PR #170).
 - Jendela **Cari…** untuk mencari judul task, nama area, dan catatan log harian (#171, PR #172).
 - Kolom `ulangi` di `task.csv` hasil ekspor, untuk task berulang (#173, PR #174).
+- Pilihan **Coco jalan-jalan** di menu klik kanan: Coco melompat-lompat pelan di atas taskbar saat senang (#185, PR #186).
 
 ### Changed
 
