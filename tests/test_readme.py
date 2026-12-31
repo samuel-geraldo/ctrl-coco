@@ -39,16 +39,16 @@ def test_privasi_memuat_kalimat_wajib():
 
 
 def peta_per_versi():
-    """Butir peta jalan tiap versi sebagai daftar (tanda centang, teks)."""
-    v010, v020 = isi_bagian("Peta jalan").split("**v0.2.0**", 1)
-    return [re.findall(r"^- \[([ x])\] (.+)$", t, re.MULTILINE) for t in (v010, v020)]
+    """Butir peta jalan rilis v0.1.0 sebagai daftar (tanda centang, teks), dan sisanya."""
+    v010, sesudah = isi_bagian("Peta jalan").split("**Sesudah v0.1.0**", 1)
+    return [re.findall(r"^- \[([ x])\] (.+)$", t, re.MULTILINE) for t in (v010, sesudah)]
 
 
-def test_peta_jalan_memuat_tenggat_tiap_versi():
-    # Sama dengan tenggat milestone di GitHub.
+def test_peta_jalan_satu_rilis_pertama():
+    # Belum ada yang dirilis: semua yang ada di main masuk v0.1.0, tanpa v0.2.0 terpisah.
     peta = isi_bagian("Peta jalan")
-    assert "**v0.1.0** (tenggat 9 Desember 2026)" in peta
-    assert "**v0.2.0** (tenggat 19 Desember 2026)" in peta
+    assert "**v0.1.0** (rilis pertama)" in peta
+    assert "v0.2.0" not in peta
     assert "(opsional)" not in peta  # penanda lama sebelum milestone ada
 
 
@@ -61,6 +61,12 @@ def test_peta_jalan_memuat_tenggat_tiap_versi():
         "Batalkan status selesai dan isi log",
         "Kelas dasar form",
         "cakupan tes",
+        "Opsi jalan otomatis",
+        "Studi kasus portofolio",
+        "Cadangan database",
+        "Ubah dan hapus task",
+        "Notifikasi deadline",
+        "Gambar Coco",
     ],
 )
 def test_v010_memuat_fitur_yang_sudah_ada_di_main_dan_tercentang(fitur):
@@ -68,10 +74,10 @@ def test_v010_memuat_fitur_yang_sudah_ada_di_main_dan_tercentang(fitur):
     assert [centang for centang, teks in v010 if fitur in teks] == ["x"]
 
 
-def test_v010_menyisakan_tiga_butir_yang_belum_selesai():
+def test_v010_menyisakan_dua_butir_rilis():
     v010, _ = peta_per_versi()
     belum = [teks for centang, teks in v010 if centang == " "]
-    for teks, kata in zip(belum, ("Sprite", "CHANGELOG", "Release v0.1.0"), strict=True):
+    for teks, kata in zip(belum, ("CHANGELOG", "Release v0.1.0"), strict=True):
         assert kata in teks
 
 
@@ -107,13 +113,10 @@ def test_readme_tidak_lagi_menyebut_tangkapan_layar_menyusul():
     assert "begitu pula tangkapan layar" not in README
 
 
-def test_v020_hanya_berisi_jalan_otomatis_studi_kasus_dan_rilisnya():
-    _, v020 = peta_per_versi()
-    assert v020 == [
-        ("x", "Opsi jalan otomatis saat Windows menyala"),
-        ("x", "Studi kasus portofolio"),
-        (" ", "GitHub Release v0.2.0"),
-    ]
+def test_sesudah_v010_berisi_gambar_coco_tangan():
+    # Gambar AI sudah dipakai; gambar buatan tangan tetap rencana (#40, #71 sampai #73).
+    _, sesudah = peta_per_versi()
+    assert sesudah == [(" ", "Gambar Coco buatan tangan (pixel art)")]
 
 
 def test_peta_jalan_hanya_berisi_kotak_centang():
