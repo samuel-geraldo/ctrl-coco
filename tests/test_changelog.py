@@ -74,3 +74,11 @@ def test_tautan_versi_di_bawah():
 
 def test_tidak_lagi_menyebut_belum_ada_versi_dirilis():
     assert "Belum ada versi yang dirilis" not in CHANGELOG
+
+
+@pytest.mark.parametrize(
+    "gambar", ["docs/gambar/coco_animasi.gif", "docs/gambar/form_ubah_task.png"]
+)
+def test_rilis_010_menampilkan_gif_dan_form_ubah_task(gambar):
+    isi = _catatan_rilis().bagian_changelog(CHANGELOG, "v0.1.0")
+    assert f'src="{gambar}"' in isi
