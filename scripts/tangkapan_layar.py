@@ -7,6 +7,7 @@ Pakai (dari akar repo):
 
 Yang dihasilkan:
     widget_senang.png, widget_waspada.png, widget_tidur.png   Coco di tiga kondisi
+    widget_lompat.png                                         Coco merayakan streak 7 hari
     ringkasan.png                                             jendela Ringkasan
     tinjauan.png                                              jendela Tinjauan mingguan
 
@@ -27,14 +28,17 @@ from PySide6.QtWidgets import QApplication  # noqa: E402
 
 from ctrlcoco import data, db  # noqa: E402
 from ctrlcoco.mood import MOODS, get_mood  # noqa: E402
+from ctrlcoco.pesan import pesan_perayaan  # noqa: E402
 from ctrlcoco.ringkasan import JendelaRingkasan  # noqa: E402
 from ctrlcoco.tinjauan import JendelaTinjauan  # noqa: E402
-from ctrlcoco.widget import CocoWidget  # noqa: E402
+from ctrlcoco.widget import DURASI_PERAYAAN_MS, CocoWidget  # noqa: E402
 
 # Waktu tetap untuk ketiga kondisi, supaya gambar yang sama bisa dibuat ulang kapan saja.
 WAKTU_TETAP = datetime(2026, 11, 14, 9, 0)
 # Jam tetap untuk Tinjauan mingguan: tengah hari, jadi task berdeadline hari ini belum terlambat.
 JAM_TINJAUAN = time(12, 0)
+# Tonggak streak yang dirayakan Coco di gambar lompat.
+TONGGAK_LOMPAT = 7
 FOLDER_GAMBAR = Path(__file__).resolve().parents[1] / "docs" / "gambar"
 
 
@@ -61,6 +65,25 @@ def buat_db_kondisi(kondisi: str, now: datetime = WAKTU_TETAP):
     return conn
 
 
+def buat_db_tonggak(hari: int, now: datetime = WAKTU_TETAP):
+    """Database di memori dengan log valid `hari` hari berturut-turut sampai hari ini."""
+    conn = db.connect(":memory:")
+    db.init_db(conn)
+    for mundur in range(hari):
+        tanggal = now.date() - timedelta(days=mundur)
+        data.set_daily_log(conn, tanggal.isoformat(), True, True)
+    return conn
+
+
+def buat_widget_lompat(conn, now: datetime = WAKTU_TETAP) -> CocoWidget:
+    """Widget yang sedang merayakan tonggak streak, berhenti di puncak lompatan."""
+    widget = CocoWidget(conn)
+    widget.refresh(now)
+    widget.mulai_perayaan(pesan_perayaan(TONGGAK_LOMPAT), DURASI_PERAYAAN_MS["tonggak"])
+    widget.next_frame()  # frame 1 ancang-ancang, frame 2 puncak lompatan
+    return widget
+
+
 def simpan(widget, tujuan: Path) -> None:
     # grab() menggambar widget ke gambar di memori; latar tembus pandang tetap tembus pandang.
     if not widget.grab().save(str(tujuan)):
@@ -78,6 +101,18 @@ def render_widget(kondisi: str, folder: Path, now: datetime = WAKTU_TETAP) -> Pa
         widget.refresh(now)
         widget.adjustSize()
         tujuan = folder / f"widget_{kondisi}.png"
+        simpan(widget, tujuan)
+        widget.deleteLater()
+    finally:
+        conn.close()
+    return tujuan
+
+
+def render_widget_lompat(folder: Path, now: datetime = WAKTU_TETAP) -> Path:
+    conn = buat_db_tonggak(TONGGAK_LOMPAT, now)
+    try:
+        widget = buat_widget_lompat(conn, now)
+        tujuan = folder / "widget_lompat.png"
         simpan(widget, tujuan)
         widget.deleteLater()
     finally:
@@ -122,6 +157,7 @@ def render_semua(db_path: Path, folder: Path, today: date) -> list[Path]:
     app = QApplication.instance() or QApplication(sys.argv[:1])
     folder.mkdir(parents=True, exist_ok=True)
     hasil = [render_widget(kondisi, folder) for kondisi in MOODS]
+    hasil.append(render_widget_lompat(folder))
     hasil.append(render_ringkasan(db_path, folder, today))
     hasil.append(render_tinjauan(db_path, folder, today))
     app.processEvents()

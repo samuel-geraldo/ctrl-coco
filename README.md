@@ -34,14 +34,16 @@ Proyek ini sekaligus latihan membangun aplikasi kecil secara utuh dan rapi: desa
 
 <table>
   <tr>
-    <td align="center"><img src="docs/gambar/widget_senang.png" alt="Coco senang: log hari ini lengkap" width="214"></td>
-    <td align="center"><img src="docs/gambar/widget_waspada.png" alt="Coco waspada: ada task dengan deadline kurang dari 24 jam" width="214"></td>
-    <td align="center"><img src="docs/gambar/widget_tidur.png" alt="Coco tidur: belum ada log hari ini" width="214"></td>
+    <td width="25%" align="center" valign="bottom"><img src="docs/gambar/widget_tidur.png" alt="Coco tidur: belum ada log hari ini" width="170"></td>
+    <td width="25%" align="center" valign="bottom"><img src="docs/gambar/widget_senang.png" alt="Coco senang: log hari ini lengkap" width="170"></td>
+    <td width="25%" align="center" valign="bottom"><img src="docs/gambar/widget_waspada.png" alt="Coco waspada: ada task dengan deadline kurang dari 24 jam" width="170"></td>
+    <td width="25%" align="center" valign="bottom"><img src="docs/gambar/widget_lompat.png" alt="Coco lompat: merayakan streak 7 hari" width="170"></td>
   </tr>
   <tr>
-    <td align="center"><b>Senang</b></td>
-    <td align="center"><b>Waspada</b></td>
-    <td align="center"><b>Tidur</b></td>
+    <td width="25%" align="center" valign="top"><b>Tidur</b><br>Log hari ini belum lengkap</td>
+    <td width="25%" align="center" valign="top"><b>Senang</b><br>Claude Code dan GitHub tercatat</td>
+    <td width="25%" align="center" valign="top"><b>Waspada</b><br>Deadline kurang dari 24 jam atau lewat</td>
+    <td width="25%" align="center" valign="top"><b>Lompat</b><br>Merayakan log, task selesai, atau tonggak streak</td>
   </tr>
 </table>
 
@@ -49,7 +51,7 @@ Proyek ini sekaligus latihan membangun aplikasi kecil secara utuh dan rapi: desa
   <img src="docs/gambar/ringkasan.png" alt="Jendela Ringkasan: heatmap hari valid, completion rate per area, dan statistik lain dari data contoh" width="382">
 </p>
 
-Semua gambar di atas dibuat otomatis dari data contoh fiktif (lihat [Membuat gambar README](#membuat-gambar-readme)), bukan dari data pribadi. Gambar Coco saat ini masih **sementara**: pixel art sederhana buatan skrip untuk waspada, senang, tidur, dan lompatan saat merayakan. Pixel art asli menyusul; cara mengganti gambarnya ada di bagian [Sprite](#sprite).
+Semua gambar di atas dibuat otomatis dari data contoh fiktif (lihat [Membuat gambar README](#membuat-gambar-readme)), bukan dari data pribadi. Gambar Coco dibuat dengan AI (Google Gemini) atas permintaan Samuel, bukan digambar tangan, lalu dipotong dan dikecilkan dengan skrip; caranya ada di bagian [Sprite](#sprite).
 
 ### Coco dan suasana hatinya
 
@@ -67,7 +69,7 @@ Aturan lengkap dan alasannya ada di [`docs/keputusan.md`](docs/keputusan.md).
 
 ### Menu klik kanan
 
-Klik kiri lalu seret untuk menggeser widget; klik dua kali untuk mencatat log hari ini. Klik kanan untuk membuka menu: **Log hari ini…**, **Tambah task…**, **Selesaikan task…**, **Batalkan selesai…**, **Ringkasan…**, **Tinjauan mingguan…**, **Ekspor CSV…**, **Jalan otomatis saat Windows menyala** (kotak centang), dan **Keluar** untuk menutup.
+Klik kiri lalu seret untuk menggeser widget; klik dua kali untuk mencatat log hari ini. Klik kanan untuk membuka menu: **Log hari ini…**, **Tambah task…**, **Ubah task…**, **Selesaikan task…**, **Batalkan selesai…**, **Ringkasan…**, **Tinjauan mingguan…**, **Ekspor CSV…**, **Jalan otomatis saat Windows menyala** (kotak centang), dan **Keluar** untuk menutup.
 
 ### Mencatat log hari ini
 
@@ -90,6 +92,16 @@ Klik kanan widget lalu pilih **Tambah task…**. Form berisi:
 - **Deadline**: opsional. **Tanpa deadline** dicentang sejak awal. Untuk memberi deadline, hilangkan centangnya lalu pilih tanggal dan jam (`dd/MM/yyyy HH:mm`, ada kalender), atau klik **Hari ini 23:59**, **Besok 23:59**, atau **Minggu depan** (7 hari lagi, pukul 23:59); tombol itu sekaligus menghilangkan centang.
 
 Klik **Simpan**. Jika ada isian yang salah, pesannya muncul di form dengan warna merah, dan isian tidak hilang, jadi bisa langsung diperbaiki. Setelah tersimpan, form tertutup dan widget langsung menampilkan task terdekat. Area baru dan task disimpan sekaligus: jika task gagal disimpan, area baru juga tidak dibuat.
+
+### Notifikasi deadline
+
+Saat deadline task terdekat tinggal 60 menit atau kurang, CtrlCoco mengirim notifikasi Windows di pojok kanan bawah, misalnya *Laporan praktikum: deadline 45 menit lagi.* Notifikasi tetap terlihat walau Coco tertutup jendela lain. Setiap task hanya diingatkan sekali; bila deadline-nya diubah lewat **Ubah task…**, task itu bisa diingatkan lagi. Selama CtrlCoco berjalan, ikonnya ada di area notifikasi taskbar. Klik ikon itu untuk memunculkan Coco di depan jendela lain, atau klik kanan untuk memilih **Tampilkan Coco** atau **Keluar**.
+
+### Mengubah atau menghapus task
+
+Salah ketik judul, salah area, atau deadline berubah? Klik kanan widget lalu pilih **Ubah task…**. Pilih task di bagian atas form (hanya task yang belum selesai, deadline paling awal di atas). Isian area, judul, dan deadline langsung terisi dengan isi task itu, dan aturannya sama dengan form tambah task. Klik **Simpan** untuk menyimpan perubahan.
+
+Untuk menghapus, pilih task lalu klik **Hapus task** dan jawab **Yes** pada pertanyaan konfirmasi. Penghapusan tidak bisa dibatalkan, kecuali dengan [cadangan harian](#lokasi-data). Task yang sudah selesai tidak bisa diubah atau dihapus di sini, karena menjadi riwayat untuk Ringkasan dan Tinjauan mingguan; batalkan dulu status selesainya bila perlu.
 
 ### Menyelesaikan task
 
@@ -169,6 +181,18 @@ python -m ctrlcoco
 
 Database harian disimpan di `%APPDATA%\CtrlCoco\ctrlcoco.db` (folder dibuat otomatis), jadi tidak bergantung pada folder tempat widget dijalankan dan tidak ikut masuk repo.
 
+Setiap kali CtrlCoco dibuka, satu cadangan per hari disimpan di `%APPDATA%\CtrlCoco\cadangan\ctrlcoco-YYYY-MM-DD.db`, sebelum skema database diperbarui. Hanya 7 cadangan terbaru yang disimpan. Bila cadangan gagal dibuat (misalnya disk penuh), CtrlCoco tetap terbuka seperti biasa.
+
+Cara memulihkan dari cadangan: tutup CtrlCoco (klik kanan, Keluar), lalu di CMD:
+
+```bat
+cd /d "%APPDATA%\CtrlCoco"
+ren ctrlcoco.db ctrlcoco-rusak.db
+copy cadangan\ctrlcoco-2026-12-16.db ctrlcoco.db
+```
+
+Ganti tanggalnya dengan cadangan yang ingin dipakai, lalu buka CtrlCoco lagi.
+
 ### Mencoba dengan data contoh
 
 Untuk melihat widget terisi tanpa menyentuh data harianmu, jalankan skrip data contoh. Skrip menulis ke `demo.db` yang terpisah, dan menolak menimpa database yang sudah berisi.
@@ -193,7 +217,9 @@ Untuk mengisi ulang, hapus `demo.db` lalu jalankan skripnya lagi.
 
 **Di mana datanya disimpan?** Di `%APPDATA%\CtrlCoco\ctrlcoco.db`, lihat [Lokasi data](#lokasi-data).
 
-**Apakah gambar Coco ini sudah final?** Belum. Sprite waspada, senang, tidur, dan lompat (perayaan) masih sementara (buatan skrip) sampai pixel art aslinya selesai digambar, lihat [Sprite](#sprite).
+**Kalau database rusak atau terhapus?** Pulihkan dari cadangan harian di `%APPDATA%\CtrlCoco\cadangan`, lihat [Lokasi data](#lokasi-data).
+
+**Siapa yang menggambar Coco?** Gambarnya dibuat dengan AI (Google Gemini) atas permintaan Samuel, bukan digambar tangan. Pixel art gambar tangan mungkin menyusul, lihat [Sprite](#sprite).
 
 **Bagaimana mencoba tanpa mengisi data sendiri?** Pakai data contoh, lihat [Mencoba dengan data contoh](#mencoba-dengan-data-contoh).
 
@@ -237,7 +263,7 @@ python scripts/seed_demo.py
 python scripts/tangkapan_layar.py
 ```
 
-Skrip berjalan tanpa layar dan menulis lima PNG ke `docs/gambar/`: `widget_senang.png`, `widget_waspada.png`, `widget_tidur.png`, `ringkasan.png`, dan `tinjauan.png` (dipakai di [studi kasus](docs/studi-kasus.md)). Ketiga kondisi Coco dibuat dari database sementara dengan waktu tetap. Jendela Ringkasan dan Tinjauan mingguan dibaca dari `demo.db`, dan isinya mengikuti tanggal hari ini, jadi hapus `demo.db` lalu jalankan `seed_demo.py` lagi bila gambarnya sudah lama. Skrip menolak database harian.
+Skrip berjalan tanpa layar dan menulis enam PNG ke `docs/gambar/`: `widget_senang.png`, `widget_waspada.png`, `widget_tidur.png`, `widget_lompat.png`, `ringkasan.png`, dan `tinjauan.png` (dipakai di [studi kasus](docs/studi-kasus.md)). Keempat ekspresi Coco dibuat dari database sementara dengan waktu tetap. Jendela Ringkasan dan Tinjauan mingguan dibaca dari `demo.db`, dan isinya mengikuti tanggal hari ini, jadi hapus `demo.db` lalu jalankan `seed_demo.py` lagi bila gambarnya sudah lama. Skrip menolak database harian.
 
 ### Cek kode (lint)
 
@@ -289,11 +315,11 @@ Widget membaca frame animasi dari `assets/sprites/<kondisi>_<n>.png`, misalnya `
 - Kondisi yang belum punya file memakai gambar sementara, jadi sebagian sprite boleh menyusul
 - Sprite baru terbaca saat widget dibuka ulang
 
-Sprite `senang`, `waspada`, `tidur`, dan `lompat` yang ada sekarang **sementara**: digambar oleh [`tools/buat_sprite_sementara.py`](tools/buat_sprite_sementara.py) dari bentuk sederhana, tanpa aset luar, dan belum menggantikan pixel art asli (#71 sampai #73, dan #40 untuk lompat). Lisensinya mengikuti sprite Coco di [assets/LICENSE-ASSETS.md](assets/LICENSE-ASSETS.md). Membuat ulang, dari akar repo:
+Gambar Coco yang ada sekarang dibuat dengan AI (Google Gemini) atas permintaan Samuel, bukan digambar tangan. Lembar aslinya ada di [`tools/sumber/coco_gemini.png`](tools/sumber/coco_gemini.png). Skrip [`tools/potong_sprite.py`](tools/potong_sprite.py) memotong lembar itu per pose, membuang latarnya, mengecilkannya ke 64×64, dan membuat frame geraknya. Pixel art gambar tangan tetap terbuka di #71 sampai #73 (dan #40 untuk lompat). Ketentuan pemakaiannya ada di [assets/LICENSE-ASSETS.md](assets/LICENSE-ASSETS.md). Membuat ulang, dari akar repo:
 
 ```bat
 pip install -r requirements-tools.txt
-python tools/buat_sprite_sementara.py
+python tools/potong_sprite.py
 ```
 
 Aturan lengkap, palet warna, langkah menggambar di Piskel, dan cara mencobanya ada di [`docs/sprite.md`](docs/sprite.md).
@@ -303,9 +329,11 @@ Aturan lengkap, palet warna, langkah menggambar di Piskel, dan cara mencobanya a
 ```text
 src/ctrlcoco/
   db.py        koneksi SQLite, skema, lokasi database
+  cadangan.py  cadangan database harian, 7 terbaru (tanpa Qt)
   data.py      tambah dan baca area, task, daily_log (validasi tanggal ketat)
   streak.py    hitung streak dari daily_log
   mood.py      get_mood(conn, now): waspada, senang, atau tidur
+  pengingat.py kapan notifikasi deadline dikirim: 60 menit, sekali per task (tanpa Qt)
   pesan.py     kalimat gelembung bicara Coco (tanpa Qt)
   klik.py      membedakan klik dari seret (tanpa Qt)
   perayaan.py  kapan Coco merayakan (tanpa Qt)
@@ -316,6 +344,7 @@ src/ctrlcoco/
   widget.py    jendela widget (PySide6), dua QTimer: animasi dan refresh
   form_dasar.py kelas dasar bersama untuk form
   form_task.py form tambah task (QDialog) yang dibuka dari menu klik kanan
+  form_ubah_task.py form ubah dan hapus task (turunan form tambah task)
   deadline.py  deadline untuk tombol cepat (tanpa Qt)
   form_log.py  form log harian (pilih tanggal, centang Claude Code dan GitHub, catatan)
   form_selesai.py form untuk menandai task selesai
@@ -336,7 +365,8 @@ scripts/
   badge_cakupan.py membuat badge cakupan tes (dipakai CI)
   catatan_rilis.py menyusun catatan GitHub Release dari CHANGELOG (dipakai CI)
 tools/
-  buat_sprite_sementara.py membuat sprite sementara Coco (butuh Pillow)
+  potong_sprite.py    memotong gambar AI Coco menjadi sprite 64×64 (butuh Pillow)
+  sumber/             lembar gambar asli dari Gemini
 tests/         pytest, database di memori, widget diuji tanpa layar
 docs/
   erd.md             skema 3 tabel (Mermaid) dan view

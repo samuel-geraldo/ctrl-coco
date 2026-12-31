@@ -3,6 +3,7 @@ from datetime import datetime
 from pathlib import Path
 
 from PySide6.QtCore import Qt, QTimer
+from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (
     QApplication,
     QFileDialog,
@@ -10,18 +11,22 @@ from PySide6.QtWidgets import (
     QMenu,
     QMessageBox,
     QSizePolicy,
+    QSystemTrayIcon,
     QVBoxLayout,
     QWidget,
 )
 
 from ctrlcoco import autostart, export
+from ctrlcoco.aset import folder_aset
 from ctrlcoco.data import DATE_FORMAT, get_daily_log, get_nearest_task
 from ctrlcoco.form_batalkan import FormBatalkanSelesai
 from ctrlcoco.form_log import FormLogHarian
 from ctrlcoco.form_selesai import FormSelesaikanTask
 from ctrlcoco.form_task import FormTambahTask
+from ctrlcoco.form_ubah_task import FormUbahTask
 from ctrlcoco.klik import adalah_klik
 from ctrlcoco.mood import MOODS, get_mood
+from ctrlcoco.pengingat import Pengingat
 from ctrlcoco.perayaan import Perayaan, jenis_perayaan_log
 from ctrlcoco.pesan import (
     pesan_coco,
@@ -94,6 +99,11 @@ class CocoWidget(QWidget):
         layout.addWidget(self.bubble_label, alignment=Qt.AlignHCenter)
         layout.addWidget(self.image_label)
 
+        # Notifikasi deadline (#155): dibuat sebelum refresh pertama, yang sudah bisa
+        # mengirim notifikasi.
+        self.pengingat = Pengingat()
+        self.tray = self._buat_tray()
+
         self.refresh()
 
         # Timer animasi: ganti ke frame berikutnya.
@@ -135,6 +145,9 @@ class CocoWidget(QWidget):
             mood = "tidur"  # refresh pertama gagal: next_frame tetap butuh kondisi
         else:
             self._atur_gelembung(pesan_coco(mood, streak, task, now))
+            teks = self.pengingat.periksa(task, now)
+            if teks is not None:
+                self.beri_notifikasi(teks)
 
         if mood != self.mood:
             self.mood = mood
@@ -143,6 +156,43 @@ class CocoWidget(QWidget):
             if not self.merayakan:
                 self._frame_index = 0
                 self._show_frame()
+
+    def _buat_tray(self) -> QSystemTrayIcon | None:
+        """Ikon CtrlCoco di area notifikasi taskbar, dipakai untuk notifikasi deadline.
+
+        None bila sistem tidak punya area notifikasi: notifikasi dilewati, widget tetap jalan.
+        """
+        if not QSystemTrayIcon.isSystemTrayAvailable():
+            return None
+        tray = QSystemTrayIcon(QIcon(str(folder_aset() / "logo.png")), self)
+        tray.setToolTip("CtrlCoco")
+        # Coco bisa tertutup jendela lain: ikon tray adalah jalan pasti untuk memanggilnya
+        # dan untuk keluar (#159). Menu disimpan di self supaya tidak dihapus Python.
+        self._menu_tray = QMenu(self)
+        self._menu_tray.addAction("Tampilkan Coco", self.tampilkan_coco)
+        self._menu_tray.addSeparator()
+        self._menu_tray.addAction("Keluar", QApplication.quit)
+        tray.setContextMenu(self._menu_tray)
+        tray.activated.connect(self._tray_diklik)
+        tray.show()
+        return tray
+
+    def _tray_diklik(self, alasan: QSystemTrayIcon.ActivationReason) -> None:
+        # Klik kiri (Trigger) memanggil Coco; klik kanan (Context) sudah membuka menu.
+        if alasan == QSystemTrayIcon.ActivationReason.Trigger:
+            self.tampilkan_coco()
+
+    def tampilkan_coco(self) -> None:
+        """Munculkan Coco di depan jendela lain."""
+        self.show()
+        self.raise_()
+        self.activateWindow()
+
+    def beri_notifikasi(self, teks: str) -> None:
+        """Notifikasi Windows di pojok kanan bawah, tetap terlihat walau Coco tertutup."""
+        if self.tray is None:
+            return
+        self.tray.showMessage("CtrlCoco", teks, QSystemTrayIcon.MessageIcon.Information, 10_000)
 
     def next_frame(self) -> None:
         """Maju satu frame; setelah frame terakhir kembali ke frame pertama."""
@@ -292,6 +342,7 @@ class CocoWidget(QWidget):
         menu = QMenu(self)
         menu.addAction("Log hari ini…", self.buka_form_log)
         menu.addAction("Tambah task…", self.buka_form_tambah_task)
+        menu.addAction("Ubah task…", self.buka_form_ubah_task)
         menu.addAction("Selesaikan task…", self.buka_form_selesai)
         menu.addAction("Batalkan selesai…", self.buka_form_batalkan)
         menu.addAction("Ringkasan…", self.buka_ringkasan)
@@ -323,6 +374,9 @@ class CocoWidget(QWidget):
 
     def buka_form_tambah_task(self) -> FormTambahTask:
         return self._buka_form(FormTambahTask(self.conn, self))
+
+    def buka_form_ubah_task(self) -> FormUbahTask:
+        return self._buka_form(FormUbahTask(self.conn, self))
 
     def buka_form_selesai(self) -> FormSelesaikanTask:
         form = self._buka_form(FormSelesaikanTask(self.conn, self))

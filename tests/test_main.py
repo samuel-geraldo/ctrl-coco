@@ -211,3 +211,54 @@ def test_error_lain_dari_folder_data_tidak_ditelan(app, monkeypatch, pesan, exec
         titik_masuk.main([])
     assert pesan == []
     assert not exec_dipanggil
+
+
+# --- cadangan harian (#153) ---
+
+def buat_db_lama_berisi(path):
+    """Database lama (user_version 0) berisi satu log yang valid: migrasi akan berjalan."""
+    lama = sqlite3.connect(path)
+    lama.execute(
+        "CREATE TABLE daily_log (log_date TEXT PRIMARY KEY, claude_code INTEGER NOT NULL,"
+        " github INTEGER NOT NULL, note TEXT)"
+    )
+    lama.execute("INSERT INTO daily_log VALUES ('2026-12-10', 1, 1, 'catatan lama')")
+    lama.commit()
+    lama.close()
+
+
+def test_startup_membuat_cadangan_sebelum_migrasi(app, tmp_path, pesan, exec_dipanggil,
+                                                 koneksi_dibuka):
+    path = tmp_path / "ctrlcoco.db"
+    buat_db_lama_berisi(path)
+    assert titik_masuk.main(["--db", str(path)]) == 0
+    berkas = list((tmp_path / "cadangan").glob("ctrlcoco-*.db"))
+    assert len(berkas) == 1
+    c = sqlite3.connect(berkas[0])
+    try:
+        # Isi sama, dan skemanya masih yang lama: cadangan dibuat sebelum init_db.
+        assert c.execute("SELECT note FROM daily_log").fetchall() == [("catatan lama",)]
+        assert c.execute("PRAGMA user_version").fetchone()[0] == 0
+    finally:
+        c.close()
+
+
+def test_startup_database_baru_tidak_dicadangkan(app, tmp_path, pesan, exec_dipanggil,
+                                                koneksi_dibuka):
+    assert titik_masuk.main(["--db", str(tmp_path / "baru.db")]) == 0
+    assert not (tmp_path / "cadangan").exists()
+
+
+def test_cadangan_gagal_tidak_menghentikan_startup(app, tmp_path, monkeypatch, pesan,
+                                                  exec_dipanggil, koneksi_dibuka):
+    from ctrlcoco import cadangan
+
+    def gagal(*args, **kwargs):
+        raise OSError("disk penuh")
+
+    monkeypatch.setattr(cadangan, "buat_cadangan", gagal)
+    path = tmp_path / "ctrlcoco.db"
+    buat_db_lama_berisi(path)
+    assert titik_masuk.main(["--db", str(path)]) == 0
+    assert pesan == []
+    assert exec_dipanggil == [True]

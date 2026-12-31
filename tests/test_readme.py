@@ -84,13 +84,14 @@ GAMBAR_FITUR = (
     "docs/gambar/widget_senang.png",
     "docs/gambar/widget_waspada.png",
     "docs/gambar/widget_tidur.png",
+    "docs/gambar/widget_lompat.png",
     "docs/gambar/ringkasan.png",
 )
 
 
 @pytest.mark.parametrize("gambar", GAMBAR_FITUR)
 def test_fitur_menampilkan_gambar_dari_skrip_tangkapan_layar(gambar):
-    # #77: gambar widget (tiga kondisi Coco) dan Ringkasan tampil di bagian Fitur.
+    # #77: gambar widget (empat ekspresi Coco) dan Ringkasan tampil di bagian Fitur.
     assert f'src="{gambar}"' in isi_bagian("Fitur")
     assert (REPO / gambar).is_file()
 
@@ -148,3 +149,50 @@ def test_ringkasan_data_contoh_sesuai_seed_demo():
         "4 area dengan 23 task: Kuliah (6 dari 8 selesai), Portofolio (3 dari 6), "
         "Olahraga (5 dari 5), Bahasa Inggris (2 dari 4)"
     ) in README
+
+
+def test_lokasi_data_menjelaskan_cadangan_dan_cara_memulihkan():
+    # #153: pengguna tahu di mana cadangan disimpan dan bagaimana memakainya.
+    bagian = README.split("### Lokasi data", 1)[1].split("\n### ", 1)[0]
+    assert r"%APPDATA%\CtrlCoco\cadangan" in bagian
+    assert "7" in bagian
+    assert "memulihkan" in bagian.lower()
+
+
+def test_struktur_proyek_memuat_cadangan_py():
+    assert "cadangan.py" in README
+
+
+def test_fitur_menjelaskan_ubah_dan_hapus_task():
+    # #154: menu baru tercantum di daftar menu dan punya penjelasan sendiri.
+    fitur = isi_bagian("Fitur")
+    assert "**Ubah task…**" in fitur
+    assert "### Mengubah atau menghapus task" in README
+    assert "form_ubah_task.py" in README
+
+
+def test_fitur_menjelaskan_notifikasi_deadline():
+    # #155: notifikasi Windows dijelaskan, beserta batas 60 menit dan sekali per task.
+    fitur = isi_bagian("Fitur")
+    assert "### Notifikasi deadline" in fitur
+    assert "60 menit" in fitur
+    assert "pengingat.py" in README
+
+
+def test_notifikasi_menjelaskan_menu_ikon_tray():
+    # #159: klik ikon tray dan menunya.
+    fitur = isi_bagian("Fitur")
+    assert "**Tampilkan Coco**" in fitur
+
+
+def test_tabel_ekspresi_menamai_dan_menjelaskan_keempat_ekspresi():
+    # #163: tiap gambar Coco punya nama dan keterangan kapan ekspresi itu muncul.
+    tabel = re.search(r"<table>.*?</table>", isi_bagian("Fitur"), re.DOTALL).group(0)
+    assert re.findall(r"widget_(\w+)\.png", tabel) == ["tidur", "senang", "waspada", "lompat"]
+    keterangan = re.findall(r"<b>(\w+)</b><br>([^<]+)</td>", tabel)
+    assert [nama for nama, _ in keterangan] == ["Tidur", "Senang", "Waspada", "Lompat"]
+
+
+def test_bagian_gambar_menyebut_widget_lompat():
+    bagian = README.split("### Membuat gambar README", 1)[1].split("\n### ", 1)[0]
+    assert "`widget_lompat.png`" in bagian

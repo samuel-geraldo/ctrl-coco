@@ -1,11 +1,21 @@
 import argparse
 import sqlite3
 import sys
+from datetime import date
+from pathlib import Path
 
 from PySide6.QtWidgets import QApplication, QMessageBox
 
-from ctrlcoco import db
+from ctrlcoco import cadangan, db
 from ctrlcoco.widget import CocoWidget
+
+
+def _cadangkan(conn: sqlite3.Connection, path) -> None:
+    """Cadangan harian sebelum migrasi. Gagal mencadangkan tidak boleh menghalangi startup."""
+    try:
+        cadangan.buat_cadangan(conn, cadangan.folder_untuk(path), date.today())
+    except (OSError, sqlite3.Error) as e:
+        print(f"CtrlCoco: cadangan database tidak dibuat ({e})", file=sys.stderr)
 
 
 def main(argv=None) -> int:
@@ -36,8 +46,11 @@ def main(argv=None) -> int:
 
     conn = None
     penyebab = None
+    sudah_ada = Path(path).exists()  # database baru belum punya isi untuk dicadangkan
     try:
         conn = db.connect(path)
+        if sudah_ada:
+            _cadangkan(conn, path)
         try:
             db.init_db(conn)
         except ValueError as e:  # migrasi menolak baris bertanggal rusak

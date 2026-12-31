@@ -14,6 +14,7 @@ from ctrlcoco.form_batalkan import FormBatalkanSelesai
 from ctrlcoco.form_log import FormLogHarian
 from ctrlcoco.form_selesai import FormSelesaikanTask
 from ctrlcoco.form_task import FormTambahTask
+from ctrlcoco.form_ubah_task import FormUbahTask
 from ctrlcoco.mood import MOODS
 from ctrlcoco.pesan import (
     pesan_coco,
@@ -565,8 +566,8 @@ def test_menu_klik_kanan_berurutan(app, conn, monkeypatch):
     w = CocoWidget(conn)
     aksi = buka_menu(w, monkeypatch)
     assert [("---" if a.isSeparator() else a.text()) for a in aksi] == [
-        "Log hari ini…", "Tambah task…", "Selesaikan task…", "Batalkan selesai…",
-        "Ringkasan…", "Tinjauan mingguan…", "Ekspor CSV…",
+        "Log hari ini…", "Tambah task…", "Ubah task…", "Selesaikan task…",
+        "Batalkan selesai…", "Ringkasan…", "Tinjauan mingguan…", "Ekspor CSV…",
         "Jalan otomatis saat Windows menyala", "---", "Keluar",
     ]
 
@@ -1208,6 +1209,9 @@ def registri(monkeypatch):
 def sebagai_exe(monkeypatch):
     monkeypatch.setattr(sys, "frozen", True, raising=False)
     monkeypatch.setattr(sys, "executable", EXE_TES)
+    if autostart.winreg is None:
+        # Di luar Windows: tandai winreg ada. RegistriRun tetap diganti registri palsu.
+        monkeypatch.setattr(autostart, "winreg", object())
 
 
 def aksi_jalan_otomatis(w, monkeypatch):
@@ -1289,3 +1293,119 @@ def test_menu_tetap_terbuka_dan_tidak_dicentang_bila_registri_gagal_dibaca(
     w = CocoWidget(conn)  # disimpan: widget yang dibersihkan ikut menghapus menunya
     aksi = aksi_jalan_otomatis(w, monkeypatch)  # tidak boleh melempar
     assert not aksi.isChecked()
+
+
+# --- Ubah task (#154) ---
+
+def test_menu_ubah_task_membuka_form_di_atas_coco(app, conn, monkeypatch):
+    w = CocoWidget(conn)
+    picu_aksi(w, monkeypatch, "Ubah task…")
+    form = satu_form(w, FormUbahTask)
+    form.close()
+
+
+def test_hapus_task_terdekat_langsung_memperbarui_gelembung(app, conn, monkeypatch):
+    area = data.add_area(conn, "Kuliah")
+    besok = (datetime.now() + timedelta(hours=3)).strftime("%Y-%m-%d %H:%M")
+    data.add_task(conn, area, "Laporan", besok)
+    w = CocoWidget(conn)
+    assert w.mood == "waspada"
+    monkeypatch.setattr(QMessageBox, "question", staticmethod(lambda *a: QMessageBox.Yes))
+    picu_aksi(w, monkeypatch, "Ubah task…")
+    form = satu_form(w, FormUbahTask)
+    form.tombol_hapus.click()
+    # Tanpa menunggu timer refresh: task terdekat sudah hilang, Coco tidak waspada lagi.
+    assert w.mood != "waspada"
+    assert "Laporan" not in w.bubble_label.text()
+
+
+# --- Notifikasi deadline (#155) ---
+
+@pytest.fixture
+def notifikasi(monkeypatch):
+    """Catat notifikasi yang dikirim widget, tanpa tray sungguhan."""
+    dikirim = []
+    monkeypatch.setattr(CocoWidget, "beri_notifikasi", lambda self, teks: dikirim.append(teks))
+    return dikirim
+
+
+def test_notifikasi_saat_deadline_tinggal_satu_jam(app, conn, notifikasi):
+    area_id = data.add_area(conn, "Kuliah")
+    data.add_task(conn, area_id, "Laporan", deadline="2026-03-10 10:15", now=NOW)
+    w = CocoWidget(conn)
+    w.refresh(NOW)  # 45 menit lagi
+    assert notifikasi == ["Laporan: deadline 45 menit lagi."]
+
+
+def test_notifikasi_hanya_sekali_per_task(app, conn, notifikasi):
+    area_id = data.add_area(conn, "Kuliah")
+    data.add_task(conn, area_id, "Laporan", deadline="2026-03-10 10:15", now=NOW)
+    w = CocoWidget(conn)
+    w.refresh(NOW)
+    w.refresh(NOW + timedelta(minutes=1))
+    w.refresh(NOW + timedelta(minutes=30))
+    assert len(notifikasi) == 1
+
+
+def test_tanpa_notifikasi_bila_deadline_masih_jauh(app, conn, notifikasi):
+    siapkan_kondisi(conn, "waspada")  # deadline 18:00, 8 jam lagi
+    w = CocoWidget(conn)
+    w.refresh(NOW)
+    assert notifikasi == []
+
+
+def test_tray_tidak_tersedia_widget_tetap_jalan(app, conn, monkeypatch):
+    monkeypatch.setattr(widget_module.QSystemTrayIcon, "isSystemTrayAvailable",
+                        staticmethod(lambda: False))
+    w = CocoWidget(conn)
+    assert w.tray is None
+    w.beri_notifikasi("Laporan: deadline 45 menit lagi.")  # tidak error
+
+
+def test_tray_tersedia_menampilkan_pesan(app, conn, monkeypatch):
+    monkeypatch.setattr(widget_module.QSystemTrayIcon, "isSystemTrayAvailable",
+                        staticmethod(lambda: True))
+    w = CocoWidget(conn)
+    assert w.tray is not None
+    assert w.tray.toolTip() == "CtrlCoco"
+    assert not w.tray.icon().isNull()
+    pesan = []
+    monkeypatch.setattr(w.tray, "showMessage", lambda *args: pesan.append(args[:2]))
+    w.beri_notifikasi("Laporan: deadline 45 menit lagi.")
+    assert pesan == [("CtrlCoco", "Laporan: deadline 45 menit lagi.")]
+
+
+# --- Menu ikon tray (#159) ---
+
+@pytest.fixture
+def dengan_tray(monkeypatch):
+    monkeypatch.setattr(widget_module.QSystemTrayIcon, "isSystemTrayAvailable",
+                        staticmethod(lambda: True))
+
+
+def test_menu_tray_berisi_tampilkan_dan_keluar(app, conn, dengan_tray):
+    w = CocoWidget(conn)
+    aksi = [a.text() for a in w.tray.contextMenu().actions() if not a.isSeparator()]
+    assert aksi == ["Tampilkan Coco", "Keluar"]
+
+
+def test_tampilkan_coco_dari_tray_memunculkan_widget(app, conn, dengan_tray):
+    w = CocoWidget(conn)
+    w.hide()
+    aksi = [a for a in w.tray.contextMenu().actions() if a.text() == "Tampilkan Coco"]
+    aksi[0].trigger()
+    assert w.isVisible()
+
+
+def test_klik_ikon_tray_memunculkan_coco(app, conn, dengan_tray):
+    w = CocoWidget(conn)
+    w.hide()
+    w.tray.activated.emit(widget_module.QSystemTrayIcon.ActivationReason.Trigger)
+    assert w.isVisible()
+
+
+def test_klik_kanan_ikon_tray_tidak_memunculkan_coco(app, conn, dengan_tray):
+    w = CocoWidget(conn)
+    w.hide()
+    w.tray.activated.emit(widget_module.QSystemTrayIcon.ActivationReason.Context)
+    assert not w.isVisible()
