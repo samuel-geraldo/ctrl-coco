@@ -6,7 +6,7 @@ import pytest
 
 from ctrlcoco import data, export
 
-HEADER_TASK = ["area", "judul", "tenggat", "status", "dibuat", "selesai"]
+HEADER_TASK = ["area", "judul", "tenggat", "status", "dibuat", "selesai", "ulangi"]
 HEADER_LOG = ["tanggal", "claude_code", "github", "catatan"]
 
 
@@ -58,6 +58,7 @@ def test_task_memuat_nama_area_bukan_id(conn, tmp_path):
             "status": "belum",
             "dibuat": "2026-03-01 08:00",
             "selesai": "",
+            "ulangi": "",
         }
     ]
 
@@ -163,3 +164,19 @@ def test_file_lama_ditimpa_oleh_ekspor_baru(conn, tmp_path):
 def test_folder_yang_tidak_ada_melempar_oserror(conn, tmp_path):
     with pytest.raises(OSError):
         export.ekspor_csv(conn, tmp_path / "tidak_ada")
+
+
+@pytest.mark.parametrize("pengulangan", ["harian", "mingguan", "bulanan"])
+def test_task_berulang_menulis_pengulangannya(conn, tmp_path, pengulangan):
+    # #173: informasi task berulang (#169) ikut terekspor.
+    area_id = data.add_area(conn, "Kantor")
+    data.add_task(conn, area_id, "Laporan", "2026-03-10 16:00",
+                  now=datetime(2026, 3, 1, 8, 0), pengulangan=pengulangan)
+    file_task, _ = export.ekspor_csv(conn, tmp_path)
+    assert baca(file_task)[0]["ulangi"] == pengulangan
+
+
+def test_kolom_lama_tidak_bergeser(conn, tmp_path):
+    # Kolom baru ditaruh paling akhir, supaya file lama dan yang baru terbaca sama.
+    file_task, _ = export.ekspor_csv(conn, tmp_path)
+    assert baca_header(file_task)[:6] == ["area", "judul", "tenggat", "status", "dibuat", "selesai"]
