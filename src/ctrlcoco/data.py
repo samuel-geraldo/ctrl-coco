@@ -49,19 +49,26 @@ def _cek_pengulangan(pengulangan: str | None, deadline: str | None) -> None:
         raise ValueError("Task berulang wajib punya deadline")
 
 
-def _tambah_bulan(waktu: datetime, bulan: int) -> datetime:
-    """Maju sejumlah bulan dengan tanggal yang sama, atau hari terakhir bulan itu."""
+def _hari_terakhir(waktu: datetime) -> int:
+    return calendar.monthrange(waktu.year, waktu.month)[1]
+
+
+def _tambah_bulan(waktu: datetime, bulan: int, hari_asal: int) -> datetime:
+    """Maju sejumlah bulan ke tanggal `hari_asal`, atau hari terakhir bulan itu."""
     indeks = waktu.month - 1 + bulan
     tahun, bulan_baru = waktu.year + indeks // 12, indeks % 12 + 1
-    hari = min(waktu.day, calendar.monthrange(tahun, bulan_baru)[1])
+    hari = min(hari_asal, calendar.monthrange(tahun, bulan_baru)[1])
     return waktu.replace(year=tahun, month=bulan_baru, day=hari)
 
 
-def deadline_berikutnya(deadline: str, pengulangan: str, sekarang: datetime) -> str:
+def deadline_berikutnya(
+    deadline: str, pengulangan: str, sekarang: datetime, hari_asal: int | None = None
+) -> str:
     """Deadline task berulang berikutnya: maju 1 hari, 7 hari, atau 1 bulan, minimal sekali,
     dan terus maju sampai lewat dari `sekarang` (task yang telat tidak menumpuk).
 
-    Bulanan dihitung dari deadline asal, jadi 31 Jan -> 28 Feb -> 31 Mar, bukan 28 Mar.
+    Bulanan memakai tanggal `hari_asal` (bawaan: tanggal di `deadline`), jadi
+    31 Jan -> 28 Feb -> 31 Mar, bukan 28 Mar. Lihat _hari_asal.
     """
     if pengulangan not in PENGULANGAN:
         raise ValueError(
@@ -71,12 +78,34 @@ def deadline_berikutnya(deadline: str, pengulangan: str, sekarang: datetime) -> 
     langkah = 1
     while True:
         if pengulangan == "bulanan":
-            berikut = _tambah_bulan(asal, langkah)
+            berikut = _tambah_bulan(asal, langkah, hari_asal or asal.day)
         else:
             berikut = asal + timedelta(days=langkah * (1 if pengulangan == "harian" else 7))
         if berikut > sekarang:
             return berikut.strftime(TIME_FORMAT)
         langkah += 1
+
+
+def _hari_asal(conn: sqlite3.Connection, task_id: int) -> int:
+    """Tanggal (1-31) yang dituju task bulanan, dibaca dari rantai dari_task_id (#176).
+
+    Deadline di hari terakhir bulan bisa berarti tanggal aslinya lebih besar tapi bulannya
+    pendek (31 Jan -> 28 Feb), jadi task sebelumnya ikut dilihat. Deadline di tanggal lain
+    tidak mungkin hasil pemendekan, termasuk yang diubah lewat Ubah task: berhenti di situ.
+    """
+    hari = 0
+    while task_id is not None:
+        t = conn.execute(
+            "SELECT deadline, pengulangan, dari_task_id FROM task WHERE id = ?", (task_id,)
+        ).fetchone()
+        if t is None or t["deadline"] is None or t["pengulangan"] != "bulanan":
+            break
+        deadline = datetime.strptime(t["deadline"], TIME_FORMAT)
+        hari = max(hari, deadline.day)
+        if deadline.day != _hari_terakhir(deadline):
+            break
+        task_id = t["dari_task_id"]
+    return hari
 
 
 # --- area ---
@@ -299,7 +328,9 @@ def complete_task(conn: sqlite3.Connection, task_id: int, now: datetime | None =
             conn,
             t["area_id"],
             t["title"],
-            deadline_berikutnya(t["deadline"], t["pengulangan"], sekarang),
+            deadline_berikutnya(
+                t["deadline"], t["pengulangan"], sekarang, _hari_asal(conn, task_id) or None
+            ),
             sekarang,
             t["pengulangan"],
             dari_task_id=task_id,
