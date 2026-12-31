@@ -10,10 +10,12 @@ Yang dihasilkan:
     widget_lompat.png                                         Coco merayakan streak 7 hari
     ringkasan.png                                             jendela Ringkasan
     tinjauan.png                                              jendela Tinjauan mingguan
+    form_ubah_task.png                                        form Ubah task
 
 Tiap kondisi Coco dirender dari database sementara kecil dengan waktu tetap, jadi
-kondisinya ditentukan get_mood yang sungguhan, bukan diatur langsung. Jendela Ringkasan
-dan Tinjauan mingguan dirender dari demo.db. Database harian tidak pernah dibaca: path itu ditolak.
+kondisinya ditentukan get_mood yang sungguhan, bukan diatur langsung. Jendela Ringkasan,
+Tinjauan mingguan, dan form Ubah task dirender dari demo.db. Database harian tidak pernah
+dibaca: path itu ditolak.
 """
 import argparse
 import os
@@ -27,6 +29,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
 from ctrlcoco import data, db  # noqa: E402
+from ctrlcoco.form_ubah_task import FormUbahTask  # noqa: E402
 from ctrlcoco.mood import MOODS, get_mood  # noqa: E402
 from ctrlcoco.pesan import pesan_perayaan  # noqa: E402
 from ctrlcoco.ringkasan import JendelaRingkasan  # noqa: E402
@@ -152,6 +155,25 @@ def render_tinjauan(db_path: Path, folder: Path, today: date) -> Path:
     return tujuan
 
 
+def buat_form_ubah_task(db_path: Path) -> FormUbahTask:
+    """Form Ubah task dari demo.db; daftar task dibaca sekali saat form dibuat."""
+    conn = db.connect(db_path)
+    try:
+        form = FormUbahTask(conn, jam=lambda: WAKTU_TETAP)
+    finally:
+        conn.close()
+    form.adjustSize()
+    return form
+
+
+def render_form_ubah_task(db_path: Path, folder: Path) -> Path:
+    form = buat_form_ubah_task(db_path)
+    tujuan = folder / "form_ubah_task.png"
+    simpan(form, tujuan)
+    form.deleteLater()
+    return tujuan
+
+
 def render_semua(db_path: Path, folder: Path, today: date) -> list[Path]:
     # QApplication dibuat lebih dulu; bila sudah ada (misalnya saat tes), pakai yang itu.
     app = QApplication.instance() or QApplication(sys.argv[:1])
@@ -160,6 +182,7 @@ def render_semua(db_path: Path, folder: Path, today: date) -> list[Path]:
     hasil.append(render_widget_lompat(folder))
     hasil.append(render_ringkasan(db_path, folder, today))
     hasil.append(render_tinjauan(db_path, folder, today))
+    hasil.append(render_form_ubah_task(db_path, folder))
     app.processEvents()
     return hasil
 
