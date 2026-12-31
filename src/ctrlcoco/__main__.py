@@ -6,7 +6,7 @@ from pathlib import Path
 
 from PySide6.QtWidgets import QApplication, QMessageBox
 
-from ctrlcoco import cadangan, db
+from ctrlcoco import cadangan, db, pengaturan
 from ctrlcoco.widget import CocoWidget
 
 
@@ -68,11 +68,12 @@ def main(argv=None) -> int:
             conn.close()
         return 1
 
-    widget = CocoWidget(conn)
+    widget = CocoWidget(conn, pengaturan_path=pengaturan.path_untuk(path))
     widget.show()
     try:
         return app.exec()
     finally:
+        widget.simpan_pengaturan()  # posisi terakhir, juga sesudah berjalan-jalan
         conn.close()
 
 

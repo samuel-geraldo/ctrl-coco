@@ -112,7 +112,7 @@ Klik kanan widget lalu centang **Coco jalan-jalan**. Coco turun ke tepat di atas
 
 - Coco hanya berjalan saat **senang**. Saat waspada (ada deadline dekat) atau tidur, Coco berhenti supaya gelembungnya mudah dibaca, lalu berjalan lagi begitu senang.
 - Coco juga berhenti selama diseret, bereaksi karena diklik, atau merayakan.
-- Pilihan ini belum disimpan: setelah CtrlCoco dibuka ulang, Coco kembali diam.
+- Pilihan ini diingat: setelah CtrlCoco dibuka ulang, Coco langsung jalan-jalan lagi bila tadinya dicentang. Lihat [Lokasi data](#lokasi-data).
 
 ## Jalan otomatis saat Windows menyala
 
@@ -127,6 +127,8 @@ Klik kanan widget lalu pilih **Jalan otomatis saat Windows menyala**. Bila berce
 ## Lokasi data
 
 Database harian disimpan di `%APPDATA%\CtrlCoco\ctrlcoco.db` (folder dibuat otomatis), jadi tidak bergantung pada folder tempat widget dijalankan dan tidak ikut masuk repo.
+
+Posisi Coco di layar dan pilihan **Coco jalan-jalan** disimpan di `%APPDATA%\CtrlCoco\pengaturan.json`: saat CtrlCoco ditutup, saat Coco selesai diseret, dan saat jalan-jalan dinyalakan atau dimatikan. Saat dibuka, Coco kembali ke posisi itu. Bila posisi itu tidak ada di layar mana pun (misalnya monitor kedua dicabut), Coco muncul di posisi bawaan. File ini hanya berisi posisi dan satu pilihan, tanpa data task atau log; menghapusnya mengembalikan pengaturan bawaan.
 
 Setiap kali CtrlCoco dibuka, satu cadangan per hari disimpan di `%APPDATA%\CtrlCoco\cadangan\ctrlcoco-YYYY-MM-DD.db`, sebelum skema database diperbarui. Hanya 7 cadangan terbaru yang disimpan. Bila cadangan gagal dibuat (misalnya disk penuh), CtrlCoco tetap terbuka seperti biasa.
 

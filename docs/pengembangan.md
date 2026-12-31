@@ -121,6 +121,7 @@ src/ctrlcoco/
   form_ubah_task.py form ubah dan hapus task (turunan form tambah task)
   jendela_cari.py jendela pencarian task, area, dan catatan log
   jalan.py     langkah Coco jalan-jalan di atas taskbar (tanpa Qt)
+  pengaturan.py posisi Coco dan pilihan jalan-jalan di pengaturan.json (tanpa Qt)
   deadline.py  deadline untuk tombol cepat (tanpa Qt)
   form_log.py  form log harian (pilih tanggal, centang Claude Code dan GitHub, catatan)
   form_selesai.py form untuk menandai task selesai
