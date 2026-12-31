@@ -1348,6 +1348,16 @@ def test_notifikasi_hanya_sekali_per_task(app, conn, notifikasi):
     assert len(notifikasi) == 1
 
 
+def test_notifikasi_tetap_muncul_walau_ada_task_telat(app, conn, notifikasi):
+    # #175: task telat selalu paling awal, tapi tidak boleh menghalangi task lain.
+    area_id = data.add_area(conn, "Kuliah")
+    data.add_task(conn, area_id, "Telat", deadline="2026-03-09 09:00", now=NOW)
+    data.add_task(conn, area_id, "Laporan", deadline="2026-03-10 10:15", now=NOW)
+    w = CocoWidget(conn)
+    w.refresh(NOW)
+    assert notifikasi == ["Laporan: deadline 45 menit lagi."]
+
+
 def test_tanpa_notifikasi_bila_deadline_masih_jauh(app, conn, notifikasi):
     siapkan_kondisi(conn, "waspada")  # deadline 18:00, 8 jam lagi
     w = CocoWidget(conn)

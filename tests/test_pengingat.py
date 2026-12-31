@@ -70,3 +70,33 @@ def test_judul_panjang_dipotong():
     judul = "Laporan praktikum fisika dasar bab tujuh tentang gelombang"
     teks = Pengingat().periksa(task(title=judul), NOW)
     assert teks.startswith(judul[:39] + "…:")
+
+
+# --- beberapa task sekaligus (#175) ---
+
+def test_task_telat_tidak_menghalangi_task_lain():
+    tasks = [task(1, "Telat", "2026-03-09 09:00"), task(2, "Kuis", "2026-03-10 09:50")]
+    assert Pengingat().periksa_semua(tasks, NOW) == "Kuis: deadline 50 menit lagi."
+
+
+def test_deadline_bersamaan_digabung_satu_notifikasi():
+    p = Pengingat()
+    tasks = [task(1, "Laporan"), task(2, "Kuis")]
+    assert p.periksa_semua(tasks, NOW) == (
+        "Laporan: deadline 45 menit lagi.\nKuis: deadline 45 menit lagi."
+    )
+    assert p.periksa_semua(tasks, NOW) is None  # masing-masing tetap sekali saja
+
+
+def test_lebih_dari_tiga_diringkas_supaya_tidak_terpotong():
+    # Teks notifikasi Windows dibatasi 255 karakter.
+    tasks = [task(i, f"{i} " + "Laporan praktikum fisika dasar " * 3) for i in range(1, 6)]
+    teks = Pengingat().periksa_semua(tasks, NOW)
+    assert len(teks.splitlines()) == 4
+    assert teks.endswith("\ndan 2 task lain.")
+    assert len(teks) <= 255
+
+
+def test_tanpa_task_yang_perlu_diingatkan():
+    assert Pengingat().periksa_semua([], NOW) is None
+    assert Pengingat().periksa_semua([task(deadline=None)], NOW) is None

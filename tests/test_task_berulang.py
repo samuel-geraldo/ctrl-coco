@@ -148,6 +148,48 @@ def test_rantai_tiga_kali(conn):
     assert len(data.list_tasks(conn, "done")) == 3
 
 
+def selesaikan_tepat_waktu(conn, kali):
+    """Selesaikan task 'todo' satu-satunya pada jam deadline-nya; kembalikan deadline baru."""
+    hasil = []
+    for _ in range(kali):
+        t = data.list_tasks(conn, "todo")[0]
+        data.complete_task(conn, t["id"], now=datetime.strptime(t["deadline"], data.TIME_FORMAT))
+        hasil.append(data.list_tasks(conn, "todo")[0]["deadline"])
+    return hasil
+
+
+def test_bulanan_kembali_ke_tanggal_asal_setelah_bulan_pendek(conn):
+    # #176: 28 Feb hanya karena Februari pendek, jadi Maret kembali ke tanggal 31.
+    area = data.add_area(conn, "Kantor")
+    data.add_task(conn, area, "Gaji", "2026-01-31 09:00", now=NOW, pengulangan="bulanan")
+    assert selesaikan_tepat_waktu(conn, 4) == [
+        "2026-02-28 09:00", "2026-03-31 09:00", "2026-04-30 09:00", "2026-05-31 09:00",
+    ]
+
+
+def test_bulanan_tanggal_30_kembali_ke_30(conn):
+    area = data.add_area(conn, "Kantor")
+    data.add_task(conn, area, "Sewa", "2026-01-30 09:00", now=NOW, pengulangan="bulanan")
+    assert selesaikan_tepat_waktu(conn, 3) == [
+        "2026-02-28 09:00", "2026-03-30 09:00", "2026-04-30 09:00",
+    ]
+
+
+def test_bulanan_yang_sejak_awal_tanggal_28_tetap_28(conn):
+    area = data.add_area(conn, "Kantor")
+    data.add_task(conn, area, "Pulsa", "2026-02-28 09:00", now=NOW, pengulangan="bulanan")
+    assert selesaikan_tepat_waktu(conn, 1) == ["2026-03-28 09:00"]
+
+
+def test_bulanan_menghormati_deadline_yang_diubah(conn):
+    area = data.add_area(conn, "Kantor")
+    data.add_task(conn, area, "Gaji", "2026-01-31 09:00", now=NOW, pengulangan="bulanan")
+    selesaikan_tepat_waktu(conn, 1)
+    kedua = data.list_tasks(conn, "todo")[0]["id"]
+    data.ubah_task(conn, kedua, "Kantor", "Gaji", "2026-02-25 09:00", "bulanan")
+    assert selesaikan_tepat_waktu(conn, 2) == ["2026-03-25 09:00", "2026-04-25 09:00"]
+
+
 # --- batal selesai ---
 
 def test_batal_selesai_menghapus_task_berikutnya(conn):

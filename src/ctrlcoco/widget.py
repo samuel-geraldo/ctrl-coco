@@ -18,7 +18,12 @@ from PySide6.QtWidgets import (
 
 from ctrlcoco import autostart, export
 from ctrlcoco.aset import folder_aset
-from ctrlcoco.data import DATE_FORMAT, get_daily_log, get_nearest_task
+from ctrlcoco.data import (
+    DATE_FORMAT,
+    get_daily_log,
+    get_nearest_task,
+    list_todo_untuk_selesai,
+)
 from ctrlcoco.form_batalkan import FormBatalkanSelesai
 from ctrlcoco.form_log import FormLogHarian
 from ctrlcoco.form_selesai import FormSelesaikanTask
@@ -136,6 +141,7 @@ class CocoWidget(QWidget):
         try:
             streak = get_streak(self.conn, now.date())
             task = get_nearest_task(self.conn)
+            semua_todo = list_todo_untuk_selesai(self.conn)
             mood = get_mood(self.conn, now)
         except sqlite3.Error:
             # Misalnya database terkunci. Kalimat lama tidak ditampilkan seolah masih
@@ -146,7 +152,7 @@ class CocoWidget(QWidget):
             mood = "tidur"  # refresh pertama gagal: next_frame tetap butuh kondisi
         else:
             self._atur_gelembung(pesan_coco(mood, streak, task, now))
-            teks = self.pengingat.periksa(task, now)
+            teks = self.pengingat.periksa_semua(semua_todo, now)
             if teks is not None:
                 self.beri_notifikasi(teks)
 
