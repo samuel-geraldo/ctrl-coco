@@ -60,6 +60,7 @@ def test_workflow_rilis_bisa_menyusun_catatan_v010():
         "#177",  # cadangan saat database terkunci
         "#181",  # README ringkas
         "#185",  # Coco jalan-jalan
+        "#187",  # ingat posisi dan jalan-jalan
     ],
 )
 def test_perubahan_yang_sudah_di_main_tercatat_di_v010(issue):
