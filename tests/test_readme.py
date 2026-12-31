@@ -68,6 +68,7 @@ def test_peta_jalan_satu_rilis_pertama():
         "Notifikasi deadline",
         "Gambar Coco",
         "Task berulang",
+        "Cari task dan catatan log",
     ],
 )
 def test_v010_memuat_fitur_yang_sudah_ada_di_main_dan_tercentang(fitur):
