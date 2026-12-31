@@ -113,7 +113,7 @@ Saat deadline task terdekat tinggal 60 menit atau kurang, CtrlCoco mengirim noti
 
 ### Mengubah atau menghapus task
 
-<img src="docs/gambar/form_ubah_task.png" alt="Form Ubah task: pilih task, lalu ubah area, judul, atau deadline, atau hapus task" width="450" align="right">
+<img src="docs/gambar/form_ubah_task.png" alt="Form Ubah task: pilih task, lalu ubah area, judul, deadline, atau pengulangan, atau hapus task" width="450" align="right">
 
 Salah ketik judul, salah area, atau deadline berubah? Klik kanan widget lalu pilih **Ubah task…**. Pilih task di bagian atas form (hanya task yang belum selesai, deadline paling awal di atas). Isian area, judul, dan deadline langsung terisi dengan isi task itu, dan aturannya sama dengan form tambah task. Klik **Simpan** untuk menyimpan perubahan.
 
