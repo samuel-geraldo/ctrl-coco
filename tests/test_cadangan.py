@@ -1,5 +1,6 @@
 """Cadangan database otomatis harian (#153)."""
 import sqlite3
+import threading
 from datetime import date
 
 import pytest
@@ -89,3 +90,37 @@ def test_simpan_kurang_dari_satu_ditolak(db_berisi, tmp_path):
 
 def test_folder_cadangan_di_sebelah_database(tmp_path):
     assert cadangan.folder_untuk(tmp_path / "ctrlcoco.db") == tmp_path / "cadangan"
+
+
+def test_database_terkunci_menyerah_bukan_macet(db_berisi, tmp_path):
+    # #177: backup() bawaan mencoba ulang tanpa batas selama database dikunci proses lain.
+    hasil = []
+
+    def cadangkan():
+        conn = db.connect(tmp_path / "ctrlcoco.db", timeout=0.05)
+        try:
+            cadangan.buat_cadangan(conn, tmp_path / "cadangan", HARI_INI)
+        except sqlite3.OperationalError as e:
+            hasil.append(str(e))
+        finally:
+            conn.close()
+
+    db_berisi.execute("BEGIN EXCLUSIVE")
+    try:
+        # Di thread terpisah, supaya tes gagal (bukan ikut macet) bila perbaikannya hilang.
+        thread = threading.Thread(target=cadangkan, daemon=True)
+        thread.start()
+        thread.join(3)
+        macet = thread.is_alive()
+    finally:
+        db_berisi.rollback()
+        thread.join(5)
+    assert not macet
+    assert hasil == ["database is locked"]
+    assert list((tmp_path / "cadangan").iterdir()) == []
+
+
+def test_koneksi_bebas_transaksi_setelah_mencadangkan(db_berisi, tmp_path):
+    # init_db dan migrasi berjalan sesudahnya dan butuh koneksi tanpa transaksi terbuka.
+    cadangan.buat_cadangan(db_berisi, tmp_path / "cadangan", HARI_INI)
+    assert not db_berisi.in_transaction

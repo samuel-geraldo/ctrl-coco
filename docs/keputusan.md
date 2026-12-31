@@ -133,9 +133,8 @@ Modul `src/ctrlcoco/analytics.py` (tanpa Qt) menjadi dasar jendela Ringkasan. Se
 
 ## Susunan README dan peta jalan (#77)
 
-- Urutan bagian mengikuti #77: ringkasan dan badge, Fitur, Privasi, Cara instal, FAQ, Cara build dan tes, lalu Lisensi. Bagian yang bukan pengguna akhir (Sprite, Struktur proyek, Pilihan desain, Alur kerja) dikumpulkan di "Untuk pengembang", sesudah Cara build dan tes.
-- **Peta jalan diletakkan sebelum Lisensi**, sesudah "Untuk pengembang": pembaca yang hanya ingin memakai aplikasi sudah selesai sebelum sampai ke sana, dan rencana ke depan menutup README tepat di atas lisensi dan penulis.
-- Peta jalan dibagi per milestone (v0.1.0 dan v0.2.0) dan ditulis per kelompok pekerjaan, bukan satu baris per issue, supaya tidak ikut usang tiap kali issue kecil selesai. Tahap 6 (tinjauan mingguan) pindah ke v0.2.0 sesuai milestone di GitHub; penanda "(opsional)" dihapus karena sudah diganti milestone.
+- **README hanya memuat hal penting (#181):** apa itu CtrlCoco, gambar, fitur utama, privasi, cara instal, tautan dokumentasi, status, dan lisensi. Panduan tiap menu, lokasi data, dan FAQ ada di `panduan.md`; tes, build, rilis, sprite, dan struktur proyek ada di `pengembangan.md`. Tes membatasi README paling banyak 150 baris supaya tidak membengkak lagi.
+- **Daftar centang peta jalan dihapus dari README (#181).** Yang sudah selesai tercatat di CHANGELOG dan rencana ada di milestone GitHub, jadi README tidak perlu diubah tiap kali satu fitur selesai.
 - Kalimat Privasi memuat "semua data lokal, tanpa akun dan jaringan" persis, karena itu kriteria #77 dan dijaga tes.
 - Tes `test_readme.py` menolak gambar yang berkas tujuannya belum ada. Tangkapan layar (#88) dan sprite asli (#71-#73) belum ada, jadi gambar itu baru ditambahkan bersama berkasnya, bukan lebih dulu.
 
