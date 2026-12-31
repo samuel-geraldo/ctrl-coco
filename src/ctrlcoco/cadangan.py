@@ -56,11 +56,19 @@ def buat_cadangan(
     # backup() menyalin halaman demi halaman dengan aman walau koneksi sedang dipakai.
     # Ditulis ke file sementara dulu, supaya cadangan setengah jadi tidak tampak utuh.
     sementara = tujuan.with_suffix(".tmp")
-    salinan = sqlite3.connect(sementara)
+    # backup() mencoba ulang tanpa batas bila database dikunci proses lain (#177). Kunci
+    # baca diambil dulu lewat transaksi: bila tidak dapat, "database is locked" dilempar
+    # setelah waktu tunggu koneksi. Selama dipegang, proses lain tidak bisa mengunci.
+    conn.execute("BEGIN")
     try:
-        conn.backup(salinan)
+        conn.execute("SELECT COUNT(*) FROM sqlite_master").fetchone()
+        salinan = sqlite3.connect(sementara)
+        try:
+            conn.backup(salinan)
+        finally:
+            salinan.close()
     finally:
-        salinan.close()
+        conn.rollback()
     sementara.replace(tujuan)
 
     for lama in _cadangan_lama(folder)[:-simpan]:
