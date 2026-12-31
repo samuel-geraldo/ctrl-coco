@@ -444,6 +444,7 @@ Mengikuti milestone di GitHub. Perubahan yang sudah masuk tercatat di [CHANGELOG
 - [x] Ubah dan hapus task
 - [x] Notifikasi deadline dan menu ikon tray
 - [x] Task berulang (harian, mingguan, bulanan)
+- [x] Cari task dan catatan log
 - [x] Gambar Coco untuk semua pose (golden retriever buatan AI)
 - [ ] CHANGELOG dengan tanggal rilis
 - [ ] GitHub Release v0.1.0 dengan `.exe`
