@@ -50,6 +50,7 @@ def test_menghasilkan_png_tidak_kosong_untuk_widget_ringkasan_dan_tinjauan(app, 
         "widget_lompat.png",
         "ringkasan.png",
         "tinjauan.png",
+        "form_ubah_task.png",
     ]
     for path in hasil:
         assert path.parent == folder
@@ -127,3 +128,13 @@ def test_widget_lompat_dipotret_di_puncak_lompatan_saat_tonggak_streak(app):
         widget.close()
     finally:
         conn.close()
+
+
+def test_form_ubah_task_dirender_dari_demo_db_dengan_task_terpilih(app, demo_db):
+    # #167: form berisi task demo yang belum selesai, task pertama langsung terisi.
+    form = tangkapan_layar.buat_form_ubah_task(demo_db)
+    try:
+        assert form.pilih_combo.count() > 0
+        assert form.judul_edit.text() != ""
+    finally:
+        form.deleteLater()
