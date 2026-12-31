@@ -17,6 +17,8 @@ erDiagram
         TEXT status "NOT NULL, 'todo' atau 'done'"
         TEXT created_at "NOT NULL"
         TEXT completed_at "boleh kosong"
+        TEXT pengulangan "boleh kosong, 'harian', 'mingguan', atau 'bulanan'"
+        INTEGER dari_task_id "boleh kosong, task berulang asalnya"
     }
     daily_log {
         TEXT log_date PK "YYYY-MM-DD"
@@ -48,6 +50,8 @@ Satu pekerjaan yang ingin dipantau.
 | status | TEXT | `todo` atau `done`, default `todo` |
 | created_at | TEXT | waktu dibuat |
 | completed_at | TEXT | diisi saat status jadi `done` |
+| pengulangan | TEXT | boleh kosong (task biasa); `harian`, `mingguan`, atau `bulanan`, dijaga `CHECK`. Task berulang wajib punya deadline (dijaga `data.py`) |
+| dari_task_id | INTEGER | boleh kosong; id task berulang yang menyelesaikannya membuat task ini. Dipakai "batal selesai" untuk menghapus task ini lagi. Tanpa `REFERENCES`, hanya penanda |
 
 ### daily_log
 Satu baris untuk satu hari, diisi manual.
@@ -125,7 +129,8 @@ Versi skema disimpan di `PRAGMA user_version`:
 | 0 | skema awal, tanpa `CHECK` tanggal dan nama |
 | 1 | `CHECK` format tanggal pada `task.deadline` dan `daily_log.log_date` |
 | 2 | aturan nama: `CHECK` tidak kosong pada `area.name` dan `task.title`, `UNIQUE COLLATE NOCASE` pada `area.name` |
-| 3 | view `v_task_selesai`; tabel tidak berubah (versi sekarang) |
+| 3 | view `v_task_selesai`; tabel tidak berubah |
+| 4 | kolom `task.pengulangan` dan `task.dari_task_id` untuk task berulang (versi sekarang) |
 
 `init_db` menaikkan database v0 atau v1 langsung ke v2 dalam satu langkah:
 
@@ -136,3 +141,5 @@ Versi skema disimpan di `PRAGMA user_version`:
 Migrasi hanya jalan sekali; pemanggilan berikutnya tidak mengubah apa pun.
 
 Dari v2 ke v3 hanya view yang dibuat: `DROP VIEW IF EXISTS` lalu `CREATE VIEW`, kemudian `user_version` jadi 3. Tabel tidak dibangun ulang dan datanya tidak disalin, jadi data lama tidak berubah. `DROP` lebih dulu supaya definisi view yang baru menggantikan yang lama bila suatu hari berubah. Database v0 dan v1 lebih dulu dinaikkan ke v2 oleh langkah di atas, lalu mendapat view yang sama.
+
+Dari v3 ke v4 kedua kolom task berulang ditambahkan dengan `ALTER TABLE task ADD COLUMN`. Datanya tidak disalin, dan task lama mendapat `NULL` (task biasa). Kolom hanya ditambahkan bila belum ada, jadi `init_db` tetap aman dipanggil berulang.

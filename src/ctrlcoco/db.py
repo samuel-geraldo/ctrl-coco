@@ -23,9 +23,12 @@ WAKTU_TUNGGU_KUNCI = 1.0
 # 2 = area.name dan task.title tidak boleh kosong (CEK_NAMA), dan area.name unik
 #     tanpa membedakan huruf besar-kecil (COLLATE NOCASE).
 # 3 = view v_task_selesai (lihat SQL_VIEW_TASK_SELESAI); tabel tidak berubah.
-SCHEMA_VERSION = 3
+# 4 = task berulang (#169): kolom task.pengulangan dan task.dari_task_id, ditambahkan
+#     dengan ALTER TABLE ADD COLUMN tanpa menyalin data (lihat _tambah_kolom_baru).
+SCHEMA_VERSION = 4
 # Versi terakhir yang mengubah tabel. Database di bawahnya dibangun ulang oleh _migrasi;
-# di atasnya (v3 dan seterusnya) hanya view yang dibuat ulang, tanpa menyalin data.
+# di atasnya (v3 dan seterusnya) hanya kolom baru dan view yang ditambahkan, tanpa
+# menyalin data.
 VERSI_TABEL = 2
 
 # View untuk analitik: task selesai beserta nama area dan status tepat waktu, supaya
@@ -84,6 +87,17 @@ CREATE TABLE IF NOT EXISTS {nama} (
 )"""
 
 
+# Task berulang (#169). pengulangan NULL berarti task biasa. dari_task_id menunjuk task
+# berulang yang menyelesaikannya membuat task ini, supaya "batal selesai" bisa
+# menghapusnya lagi. Sengaja tanpa REFERENCES: cukup sebagai penanda.
+PENGULANGAN = ("harian", "mingguan", "bulanan")
+_KOLOM_PENGULANGAN = (
+    "pengulangan  TEXT CHECK (pengulangan IS NULL OR pengulangan IN "
+    + "(" + ", ".join(f"'{p}'" for p in PENGULANGAN) + "))"
+)
+_KOLOM_DARI_TASK = "dari_task_id INTEGER"
+
+
 def _buat_task(nama: str = "task") -> str:
     return f"""
 CREATE TABLE IF NOT EXISTS {nama} (
@@ -93,7 +107,9 @@ CREATE TABLE IF NOT EXISTS {nama} (
     deadline     TEXT CHECK (deadline IS NULL OR ({CEK_WAKTU.format(kolom="deadline")})),
     status       TEXT NOT NULL DEFAULT 'todo' CHECK (status IN ('todo', 'done')),
     created_at   TEXT NOT NULL,
-    completed_at TEXT
+    completed_at TEXT,
+    {_KOLOM_PENGULANGAN},
+    {_KOLOM_DARI_TASK}
 )"""
 
 
@@ -153,8 +169,8 @@ def init_db(conn: sqlite3.Connection) -> None:
     Aman dipanggil berulang. Database lama (user_version 0 atau 1) dinaikkan lebih dulu
     ke versi tabel terakhir dalam satu langkah. Jika ada baris yang melanggar aturan baru
     (tanggal berformat salah, nama kosong, nama area kembar), ValueError menyebut
-    baris-baris itu dan database tidak diubah sama sekali. Setelah tabel siap, view dibuat
-    untuk database yang belum berversi 3; data di tabel tidak disentuh.
+    baris-baris itu dan database tidak diubah sama sekali. Setelah tabel siap, kolom
+    task berulang ditambahkan dan view dibuat bila belum ada; data di tabel tidak disentuh.
     """
     versi = conn.execute("PRAGMA user_version").fetchone()[0]
     if versi < VERSI_TABEL:
@@ -162,9 +178,22 @@ def init_db(conn: sqlite3.Connection) -> None:
     conn.execute(_buat_area())
     conn.execute(_buat_task())
     conn.execute(_buat_daily_log())
+    _tambah_kolom_baru(conn)
     if versi < SCHEMA_VERSION:
         _buat_view(conn)
     conn.commit()
+
+
+def _tambah_kolom_baru(conn: sqlite3.Connection) -> None:
+    """Tambahkan kolom task berulang ke database v3 atau lebih lama. Aman dipanggil berulang.
+
+    ALTER TABLE ADD COLUMN tidak menyalin data, dan baris lama mendapat NULL (task biasa),
+    yang lolos CHECK.
+    """
+    ada = {r[1] for r in conn.execute("PRAGMA table_info(task)")}
+    for nama, ddl in (("pengulangan", _KOLOM_PENGULANGAN), ("dari_task_id", _KOLOM_DARI_TASK)):
+        if nama not in ada:
+            conn.execute(f"ALTER TABLE task ADD COLUMN {ddl}")
 
 
 def _buat_view(conn: sqlite3.Connection) -> None:

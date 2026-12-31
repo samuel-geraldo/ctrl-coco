@@ -94,8 +94,18 @@ Klik kanan widget lalu pilih **Tambah task…**. Form berisi:
 - **Area**: pilih dari daftar, atau ketik nama area baru. Nama yang sama dengan area yang sudah ada tanpa beda huruf besar-kecil (misalnya `kuliah` untuk `Kuliah`) memakai area itu, bukan membuat area baru.
 - **Judul**: wajib diisi.
 - **Deadline**: opsional. **Tanpa deadline** dicentang sejak awal. Untuk memberi deadline, hilangkan centangnya lalu pilih tanggal dan jam (`dd/MM/yyyy HH:mm`, ada kalender), atau klik **Hari ini 23:59**, **Besok 23:59**, atau **Minggu depan** (7 hari lagi, pukul 23:59); tombol itu sekaligus menghilangkan centang.
+- **Ulangi**: **Tidak** (bawaan), **Setiap hari**, **Setiap minggu**, atau **Setiap bulan**. Lihat [Task berulang](#task-berulang).
 
 Klik **Simpan**. Jika ada isian yang salah, pesannya muncul di form dengan warna merah, dan isian tidak hilang, jadi bisa langsung diperbaiki. Setelah tersimpan, form tertutup dan widget langsung menampilkan task terdekat. Area baru dan task disimpan sekaligus: jika task gagal disimpan, area baru juga tidak dibuat.
+
+### Task berulang
+
+Untuk pekerjaan rutin, misalnya laporan mingguan, pilih **Ulangi** di form tambah atau ubah task. Task berulang wajib punya deadline. Saat task itu ditandai selesai, CtrlCoco langsung membuat task berikutnya dengan area, judul, dan pengulangan yang sama. Deadline-nya maju 1 hari, 7 hari, atau 1 bulan dari deadline sebelumnya, dengan jam yang sama.
+
+- Bila task diselesaikan terlambat, deadline terus dimajukan sampai lewat dari waktu sekarang, jadi task yang telat tidak menumpuk.
+- Bulanan memakai tanggal yang sama. Bila bulan berikutnya lebih pendek, dipakai hari terakhirnya: 31 Januari, lalu 28 Februari, lalu 31 Maret.
+- **Batalkan selesai…** pada task berulang juga menghapus task berikutnya yang tadi dibuat otomatis, selama task itu belum selesai.
+- Untuk menghentikan pengulangan, buka **Ubah task…** dan pilih **Ulangi: Tidak**.
 
 ### Notifikasi deadline
 
@@ -103,7 +113,7 @@ Saat deadline task terdekat tinggal 60 menit atau kurang, CtrlCoco mengirim noti
 
 ### Mengubah atau menghapus task
 
-<img src="docs/gambar/form_ubah_task.png" alt="Form Ubah task: pilih task, lalu ubah area, judul, atau deadline, atau hapus task" width="450" align="right">
+<img src="docs/gambar/form_ubah_task.png" alt="Form Ubah task: pilih task, lalu ubah area, judul, deadline, atau pengulangan, atau hapus task" width="450" align="right">
 
 Salah ketik judul, salah area, atau deadline berubah? Klik kanan widget lalu pilih **Ubah task…**. Pilih task di bagian atas form (hanya task yang belum selesai, deadline paling awal di atas). Isian area, judul, dan deadline langsung terisi dengan isi task itu, dan aturannya sama dengan form tambah task. Klik **Simpan** untuk menyimpan perubahan.
 

@@ -65,7 +65,7 @@ def test_view_ada_setelah_database_v2_dinaikkan(tmp_path):
     db.init_db(c)
 
     assert nama_view(c) == ["v_task_selesai"]
-    assert c.execute("PRAGMA user_version").fetchone()[0] == db.SCHEMA_VERSION == 3
+    assert c.execute("PRAGMA user_version").fetchone()[0] == db.SCHEMA_VERSION
     c.close()
 
 
