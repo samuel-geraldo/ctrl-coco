@@ -243,12 +243,11 @@ def test_jumlah_frame_sama_dengan_tabel_panduan(kondisi):
     assert int(baris.group(1)) == len(berkas_frame(kondisi))
 
 
-def test_readme_menyebut_asal_gambar_dengan_jujur():
+def test_dokumen_pengembangan_menyebut_asal_gambar_dengan_jujur():
     readme = (REPO / "README.md").read_text(encoding="utf-8")
     panduan = (REPO / "docs" / "pengembangan.md").read_text(encoding="utf-8")
     bagian = re.search(r"^## Sprite$(.*?)(?=^## )", panduan, re.MULTILINE | re.DOTALL).group(1)
     for teks in ("dibuat dengan AI", "Gemini", "bukan digambar tangan"):
-        assert teks in readme
         assert teks in bagian
     assert SKRIP in bagian
     assert "assets/LICENSE-ASSETS.md" in bagian

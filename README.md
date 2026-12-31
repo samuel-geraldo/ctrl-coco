@@ -44,8 +44,6 @@ CtrlCoco adalah widget desktop Windows untuk memantau task, deadline, dan streak
   <img src="docs/gambar/ringkasan.png" alt="Jendela Ringkasan: heatmap hari valid, completion rate per area, dan statistik lain dari data contoh" width="382">
 </p>
 
-Semua angka di gambar berasal dari data contoh fiktif. Gambar Coco dibuat dengan AI (Google Gemini) atas permintaan Samuel, bukan digambar tangan.
-
 - **Selalu terlihat:** widget kecil di atas jendela lain, menampilkan streak dan task terdekat.
 - **Task:** tambah, ubah, selesaikan, dan cari task, termasuk task berulang. Notifikasi Windows muncul saat deadline tinggal 60 menit.
 - **Log harian:** catat aktivitas Claude Code dan GitHub; hari dengan keduanya menambah streak.
@@ -53,6 +51,28 @@ Semua angka di gambar berasal dari data contoh fiktif. Gambar Coco dibuat dengan
 - **Data:** ekspor ke CSV dan cadangan harian otomatis.
 
 Klik kanan Coco untuk membuka semua menu. Penjelasan tiap menu ada di [panduan](docs/panduan.md).
+
+## Sisi teknis
+
+Dibangun dengan Python, PySide6 (Qt), dan SQLite, lalu dikemas menjadi satu `.exe` dengan PyInstaller.
+
+```mermaid
+flowchart LR
+    UI["Tampilan (PySide6)<br>widget, form, Ringkasan"] --> L["Logika tanpa Qt<br>mood, streak, analytics"]
+    UI --> D["Data<br>data.py, db.py"]
+    L --> D
+    L --> DB[("SQLite")]
+    D --> DB
+```
+
+- **Logika terpisah dari tampilan.** Mood, streak, dan statistik tidak bergantung pada Qt, jadi bisa dites tanpa membuka jendela.
+- **Waktu dikirim sebagai parameter.** `get_mood(conn, now)` tidak membaca jam sendiri, jadi kasus seperti "tepat 24 jam sebelum deadline" bisa dites.
+- **Basis data tiga tabel:** `area`, `task`, dan `daily_log`, dengan foreign key dan `CHECK`. Query selalu berparameter. Skema lama dinaikkan otomatis lewat `PRAGMA user_version`, sesudah cadangan harian dibuat.
+- **Streak dihitung, bukan disimpan.** Sumbernya hanya `daily_log`, jadi angkanya tidak bisa tidak sinkron.
+- **Analitik dari SQL:** completion rate, on-time rate, dan median waktu penyelesaian per area. Statistik task selesai memakai view `v_task_selesai` yang sama.
+- **Tes dan CI:** lebih dari 1.100 tes pytest. GitHub Actions menjalankan tes dan ruff di Windows pada setiap pull request, dan membangun `.exe` saat kode aplikasi berubah.
+
+Alasan di balik tiap pilihan ada di [keputusan desain](docs/keputusan.md), dan skema lengkapnya di [ERD](docs/erd.md).
 
 ## Privasi
 
@@ -79,7 +99,6 @@ Untuk mencobanya tanpa mengisi data sendiri, pakai [data contoh](docs/panduan.md
 - [Panduan](docs/panduan.md): cara memakai tiap menu, lokasi data, dan FAQ
 - [Pengembangan](docs/pengembangan.md): tes, build `.exe`, rilis, sprite, dan struktur proyek
 - [Studi kasus](docs/studi-kasus.md): masalah, data, dan keputusan di balik proyek
-- [Keputusan desain](docs/keputusan.md) dan [skema data](docs/erd.md)
 
 ## Status
 
