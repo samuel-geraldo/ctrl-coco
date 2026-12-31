@@ -44,7 +44,7 @@ CtrlCoco adalah widget desktop Windows untuk memantau task, deadline, dan streak
   <img src="docs/gambar/ringkasan.png" alt="Jendela Ringkasan: heatmap hari valid, completion rate per area, dan statistik lain dari data contoh" width="382">
 </p>
 
-- **Selalu terlihat:** widget kecil di atas jendela lain, menampilkan streak dan task terdekat.
+- **Selalu terlihat:** widget kecil di atas jendela lain, menampilkan streak dan task terdekat. Bila mau, Coco bisa jalan-jalan di atas taskbar.
 - **Task:** tambah, ubah, selesaikan, dan cari task, termasuk task berulang. Notifikasi Windows muncul saat deadline tinggal 60 menit.
 - **Log harian:** catat aktivitas Claude Code dan GitHub; hari dengan keduanya menambah streak.
 - **Statistik:** Ringkasan 12 minggu dan Tinjauan mingguan.

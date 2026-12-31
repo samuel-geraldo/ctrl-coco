@@ -20,7 +20,7 @@ Coco juga bereaksi saat diklik, dan melompat merayakan log yang valid, task sele
 
 ## Menu klik kanan
 
-Klik kiri lalu seret untuk menggeser widget; klik dua kali untuk mencatat log hari ini. Klik kanan untuk membuka menu: **Log hari ini…**, **Tambah task…**, **Ubah task…**, **Selesaikan task…**, **Batalkan selesai…**, **Cari…**, **Ringkasan…**, **Tinjauan mingguan…**, **Ekspor CSV…**, **Jalan otomatis saat Windows menyala** (kotak centang), dan **Keluar** untuk menutup.
+Klik kiri lalu seret untuk menggeser widget; klik dua kali untuk mencatat log hari ini. Klik kanan untuk membuka menu: **Log hari ini…**, **Tambah task…**, **Ubah task…**, **Selesaikan task…**, **Batalkan selesai…**, **Cari…**, **Ringkasan…**, **Tinjauan mingguan…**, **Ekspor CSV…**, **Coco jalan-jalan** (kotak centang), **Jalan otomatis saat Windows menyala** (kotak centang), dan **Keluar** untuk menutup.
 
 ## Mencatat log hari ini
 
@@ -105,6 +105,14 @@ Klik kanan widget lalu pilih **Ekspor CSV…** dan pilih folder tujuan. Dua file
 | `daily_log.csv` | `tanggal`, `claude_code`, `github`, `catatan` |
 
 `area` berisi nama area. `status` bernilai `belum` atau `selesai`. `ulangi` kosong untuk task biasa, atau `harian`, `mingguan`, `bulanan` untuk [task berulang](#task-berulang). Centang log bernilai `ya` atau `tidak`, dan nilai yang kosong ditulis sebagai sel kosong. File memakai UTF-8 dengan BOM, jadi bisa langsung dibuka di Excel tanpa huruf yang rusak. Bila `task.csv` atau `daily_log.csv` sudah ada di folder itu, widget bertanya dulu sebelum menimpanya. Bila gagal menulis (misalnya folder tidak bisa ditulisi), pesan penyebabnya muncul dan widget tetap berjalan. Impor dari CSV belum ada.
+
+## Coco jalan-jalan
+
+Klik kanan widget lalu centang **Coco jalan-jalan**. Coco turun ke tepat di atas taskbar, lalu melompat-lompat pelan ke kanan dan ke kiri, dan berbalik di tepi layar. Pilih sekali lagi untuk mematikannya; Coco diam di tempat terakhirnya.
+
+- Coco hanya berjalan saat **senang**. Saat waspada (ada deadline dekat) atau tidur, Coco berhenti supaya gelembungnya mudah dibaca, lalu berjalan lagi begitu senang.
+- Coco juga berhenti selama diseret, bereaksi karena diklik, atau merayakan.
+- Pilihan ini belum disimpan: setelah CtrlCoco dibuka ulang, Coco kembali diam.
 
 ## Jalan otomatis saat Windows menyala
 

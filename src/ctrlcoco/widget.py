@@ -29,6 +29,7 @@ from ctrlcoco.form_log import FormLogHarian
 from ctrlcoco.form_selesai import FormSelesaikanTask
 from ctrlcoco.form_task import FormTambahTask
 from ctrlcoco.form_ubah_task import FormUbahTask
+from ctrlcoco.jalan import LANGKAH_PX, boleh_jalan, langkah_jalan
 from ctrlcoco.jendela_cari import JendelaCari
 from ctrlcoco.klik import adalah_klik
 from ctrlcoco.mood import MOODS, get_mood
@@ -51,6 +52,7 @@ ANIMATION_INTERVAL_MS = 500   # jarak antar frame animasi
 INTERVAL_REAKSI_MS = 120      # jarak antar frame saat bereaksi (Coco bergoyang cepat)
 DURASI_REAKSI_MS = 1000       # lama reaksi setelah Coco diklik
 INTERVAL_LOMPAT_MS = 200      # jarak antar frame lompat saat merayakan
+INTERVAL_JALAN_MS = 50        # jarak antar langkah saat jalan-jalan (#185)
 # Lama perayaan per jenis: tonggak streak lebih panjang daripada perayaan biasa.
 DURASI_PERAYAAN_MS = {"tonggak": 3000, "log": 1500, "task": 1500}
 REFRESH_INTERVAL_MS = 60_000  # jarak antar pembacaan ulang database
@@ -72,6 +74,10 @@ class CocoWidget(QWidget):
         self._posisi_tekan = None  # posisi layar saat tombol kiri ditekan (klik vs seret)
         self.bereaksi = False
         self.merayakan = False
+        # Jalan-jalan di atas taskbar (#185): mati sampai dicentang di menu.
+        self.jalan_jalan = False
+        self._arah = 1  # 1 ke kanan, -1 ke kiri
+        self._sedang_jalan = False  # langkah terakhir benar-benar bergerak
         # Kalimat terakhir dari refresh, tampil lagi setelah reaksi atau perayaan selesai.
         self._teks_gelembung = ""
 
@@ -132,6 +138,11 @@ class CocoWidget(QWidget):
         self.perayaan_timer = QTimer(self)
         self.perayaan_timer.setSingleShot(True)
         self.perayaan_timer.timeout.connect(self.selesai_perayaan)
+
+        # Timer jalan-jalan: hanya berjalan selama "Coco jalan-jalan" dicentang.
+        self.jalan_timer = QTimer(self)
+        self.jalan_timer.setInterval(INTERVAL_JALAN_MS)
+        self.jalan_timer.timeout.connect(self.langkah)
 
     def refresh(self, now: datetime | None = None) -> None:
         """Baca ulang data dari database, lalu perbarui gelembung dan kondisi Coco."""
@@ -207,7 +218,49 @@ class CocoWidget(QWidget):
         self._show_frame()
 
     def _frames_aktif(self):
-        return self._frames_lompat if self.merayakan else self._frames[self.mood]
+        # Semua gambar Coco menghadap depan, jadi saat berjalan dipakai frame melompat.
+        if self.merayakan or (self._sedang_jalan and self.mood == "senang"):
+            return self._frames_lompat
+        return self._frames[self.mood]
+
+    # --- jalan-jalan di atas taskbar (#185) ---
+
+    def _area_layar(self):
+        """Layar tempat Coco tanpa taskbar; tes menggantinya dengan kotak tetap."""
+        return self.screen().availableGeometry()
+
+    def atur_jalan_jalan(self, aktif: bool) -> None:
+        """Nyalakan atau matikan jalan-jalan. Dimatikan: Coco diam di tempat terakhir."""
+        self.jalan_jalan = aktif
+        if aktif:
+            self.jalan_timer.start()
+        else:
+            self.jalan_timer.stop()
+            self._ganti_jalan(False)
+
+    def _ganti_jalan(self, jalan: bool) -> None:
+        """Catat apakah Coco sedang berjalan; frame diulang dari awal bila berganti."""
+        if jalan != self._sedang_jalan:
+            self._sedang_jalan = jalan
+            self._frame_index = 0
+            if self.mood is not None:
+                self._show_frame()
+
+    def langkah(self) -> None:
+        """Satu langkah: turun ke tepat di atas taskbar, lalu maju atau berbalik."""
+        if not self.jalan_jalan:
+            return
+        if not boleh_jalan(
+            self.mood, self.merayakan, self.bereaksi, self._drag_offset is not None
+        ):
+            self._ganti_jalan(False)
+            return
+        area = self._area_layar()
+        kiri = area.left()
+        kanan = area.right() + 1 - self.width()
+        x, self._arah = langkah_jalan(self.x(), self._arah, kiri, kanan, LANGKAH_PX)
+        self.move(x, area.bottom() + 1 - self.height())
+        self._ganti_jalan(True)
 
     def _show_frame(self) -> None:
         self.image_label.setPixmap(self._frames_aktif()[self._frame_index])
@@ -356,6 +409,10 @@ class CocoWidget(QWidget):
         menu.addAction("Ringkasan…", self.buka_ringkasan)
         menu.addAction("Tinjauan mingguan…", self.buka_tinjauan)
         menu.addAction("Ekspor CSV…", self.buka_ekspor)
+        jalan_jalan = menu.addAction("Coco jalan-jalan")
+        jalan_jalan.setCheckable(True)
+        jalan_jalan.setChecked(self.jalan_jalan)
+        jalan_jalan.triggered.connect(self.atur_jalan_jalan)
         # Bercentang sesuai keadaan registri saat menu dibuka. Dari sumber (bukan .exe)
         # tidak ada .exe yang bisa ditunjuk, jadi nonaktif.
         jalan = menu.addAction("Jalan otomatis saat Windows menyala")
