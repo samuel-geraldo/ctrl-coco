@@ -159,3 +159,49 @@ def test_izin_tulis_hanya_di_job_draft():
     bawaan = isi.split("jobs:", 1)[0]
     assert "contents: read" in bawaan
     assert isi.count("contents: write") == 1
+
+
+# --- gambar di catatan rilis (#167) ---
+
+RAW = "https://raw.githubusercontent.com/samuel-geraldo/ctrl-coco"
+
+
+def test_gambar_relatif_jadi_tautan_absolut_pada_tag():
+    # Halaman Release tidak punya folder repo, jadi path relatif tidak akan tampil.
+    teks = (
+        '<img src="docs/gambar/coco_animasi.gif" alt="Coco" width="560">\n'
+        "![Ringkasan](docs/gambar/ringkasan.png)\n"
+    )
+    hasil = _muat().tautan_absolut(teks, "v0.1.0")
+    assert f'<img src="{RAW}/v0.1.0/docs/gambar/coco_animasi.gif" alt="Coco"' in hasil
+    assert f"![Ringkasan]({RAW}/v0.1.0/docs/gambar/ringkasan.png)" in hasil
+
+
+def test_tautan_yang_sudah_absolut_tidak_diubah():
+    teks = '<img src="https://contoh.com/a.png"> ![b](http://contoh.com/b.png) [teks](docs/x.md)'
+    assert _muat().tautan_absolut(teks, "v0.1.0") == teks
+
+
+def test_catatan_memakai_gambar_absolut():
+    changelog = CHANGELOG_CONTOH.replace(
+        "- Widget Coco.", "- Widget Coco.\n\n![Coco](docs/gambar/widget_senang.png)"
+    )
+    catatan = _muat().buat_catatan(changelog, "v0.1.0", "ab" * 32)
+    assert f"![Coco]({RAW}/v0.1.0/docs/gambar/widget_senang.png)" in catatan
+
+
+def test_semua_gambar_di_changelog_ada_di_repo():
+    # Gambar yang disebut CHANGELOG harus benar-benar ada, supaya tidak tampil rusak.
+    changelog = (REPO / "CHANGELOG.md").read_text(encoding="utf-8")
+    paths = re.findall(r'<img src="([^"]+)"', changelog) + re.findall(
+        r"!\[[^\]]*\]\(([^)\s]+)\)", changelog
+    )
+    assert paths, "CHANGELOG belum bergambar"
+    for path in paths:
+        assert not path.startswith("http"), path
+        assert (REPO / path).is_file(), path
+
+
+def test_batasan_tidak_lagi_menyebut_sprite_sementara():
+    # Sejak #165 gambar Coco dibuat dengan AI, bukan sprite sementara buatan skrip.
+    assert "sementara" not in _muat().BATASAN
