@@ -151,7 +151,7 @@ def test_centang_lagi_setelah_memilih_tanggal_tersimpan_null(form, conn):
 def test_form_mengirim_teks_ketat_ke_simpan_task_baru(form, monkeypatch):
     dikirim = []
 
-    def simpan_tiruan(conn, area, judul, deadline):
+    def simpan_tiruan(conn, area, judul, deadline, pengulangan=None):
         dikirim.append(deadline)
 
     monkeypatch.setattr(form_module, "simpan_task_baru", simpan_tiruan)
